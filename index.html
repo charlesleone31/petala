@@ -3797,8 +3797,8 @@ let syncT=0;const syncShow=(t,keep)=>{syncEl.textContent=t;syncEl.classList.add(
 V.entrar=()=>{const m=authMode;return `<div class="auth"><form class="box" id="authf" autocomplete="on">
 <div class="logo">${MARCA()}</div><p class="tag2">${m==='criar'?'Crie sua conta para usar no celular, no iPad e no computador.':m==='esqueci'?'Vamos mandar um link para você criar uma senha nova.':m==='nova'?'Escolha sua nova senha.':'Seu planner em todos os aparelhos.'}</p>
 ${m==='criar'?`<label for="an">Seu nome</label><input id="an" autocomplete="given-name" required>`:''}
-${m!=='nova'?`<label for="ae">E-mail</label><input id="ae" type="email" autocomplete="email" inputmode="email" required>`:''}
-${m!=='esqueci'?`<label for="ap">${m==='nova'?'Nova senha':'Senha'}</label><input id="ap" type="password" minlength="6" autocomplete="${m==='entrar'?'current-password':'new-password'}" required>`:''}
+${m!=='nova'?`<label for="ae">E-mail</label><input id="ae" name="email" type="email" autocomplete="username" inputmode="email" required>`:''}
+${m!=='esqueci'?`<label for="ap">${m==='nova'?'Nova senha':'Senha'}</label><input id="ap" name="password" type="password" minlength="6" autocomplete="${m==='entrar'?'current-password':'new-password'}" required>`:''}
 <button class="go">${{entrar:'Entrar',criar:'Criar conta',esqueci:'Enviar link',nova:'Salvar senha'}[m]}</button>
 <div class="alt">${m==='entrar'?'<button type="button" data-am="criar">Criar conta</button><button type="button" data-am="esqueci">Esqueci a senha</button>':'<button type="button" data-am="entrar">Já tenho conta</button>'}</div>
 ${authMsg?`<p class="msg${authErr?' err':''}">${esc(authMsg)}</p>`:''}</form></div>`};
