@@ -5,6 +5,8 @@ on:
   schedule:
     - cron: "17 12 */3 * *"
   workflow_dispatch:
+permissions:
+  actions: write
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -16,3 +18,9 @@ jobs:
             -H "apikey: sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp")
           echo "Resposta: $code"
           test "$code" -lt 500
+      - name: Manter esta tarefa ligada
+        # O GitHub desliga tarefas agendadas de repositório público após 60 dias sem atividade.
+        # Reativar pela API a cada execução zera essa contagem.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/manter-ativo.yml/enable"
