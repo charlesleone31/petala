@@ -5173,7 +5173,7 @@ function dnBody(D){const L=Object.entries(D.dn).filter(([,x])=>x).sort((a,b)=>(b
 <label class="sdsm">Observações${A(p+'.o','O que ajudou, o que piorou…','ln s')}</label></div>`}).join('')||'<p class="gnote">Quando ficar doente, toque em "+ Fiquei doente" e anote o motivo, os sintomas e os remédios. Fica o histórico para mostrar ao médico.</p>'}</div>`}
 const OUR=()=>{S.oura=S.oura||{d:{}};S.oura.d=S.oura.d||{};return S.oura};
 const ouLive=()=>!!(CLOUD.url&&SB&&SESSION);
-async function ouSync(force){const O=OUR();if(!ouLive()||!O.on)return;if(!force&&Date.now()-(O.ts||0)<36e5)return;O.ts=Date.now();
+async function ouSync(force){const O=OUR();if(!ouLive()||!O.on)return;if(!force&&Date.now()-(O.ts||0)<9e5)return;O.ts=Date.now();
  try{const r=await fetch(CLOUD.url+'/functions/v1/oura',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+SESSION.access_token},body:JSON.stringify({})});const j=await r.json();
   if(!j.connected){O.on=false;save();render(true);return}Object.entries(j.days||{}).forEach(([k,v])=>{O.d[k]={...O.d[k],...v};if(v.h&&!g(`d.${k}.sono`))sv(`d.${k}.sono`,Math.round(v.h*2)/2)});save();render(true)}catch(e){}}
 function ouExemplo(){const O=OUR(),t=P(TK);for(let i=0;i<14;i++){const k=K(add(t,-i)),r=n=>Math.round(n);O.d[k]={sl:r(68+Math.sin(i)*12+i%3*3),rd:r(72+Math.cos(i)*10),ac:r(70+(i*7)%20),st:r(5200+(i*1337)%6000),kc:r(250+(i*53)%300),h:Math.round((6.4+Math.sin(i/2)*1.1)*10)/10,fc:r(56+i%5),hrv:r(38+(i*5)%20)}}O.ex=1;save();render(true)}
@@ -5190,6 +5190,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ouact]');i
  if(a==='on'){O.on=true;save();location.href=CLOUD.url+'/functions/v1/oura?start='+encodeURIComponent(SESSION.access_token);return}
  if(a==='sync'){ouSync(true);toastMc('Sincronizando com o Oura…');return}
  if(a==='off'){fetch(CLOUD.url+'/functions/v1/oura',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+SESSION.access_token},body:JSON.stringify({disconnect:true})});O.on=false;save();render(true)}});
+setInterval(()=>ouSync(),9e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ouSync()});
 addEventListener('load',()=>setTimeout(()=>{if(/ouraok/.test(location.hash)){OUR().on=true;save();window.__sdt='oura';ouSync(true);location.hash='#saude'}else if(/ouraerro/.test(location.hash)){OUR().on=false;save();window.__sdt='oura';toastMc('Não deu para conectar o Oura. Tente de novo.');location.hash='#saude'}else ouSync()},1500));
 V.saude=a=>{const D=sdO();if(a&&a.startsWith('e.'))return sdExame(a.slice(2));const tab=window.__sdt||'graf',exs=Object.entries(D.ex).filter(([,e])=>e).sort((x,y)=>(y[1].d||'').localeCompare(x[1].d||'')),af=Object.entries(D.af).filter(([,x])=>x&&!x.ok).sort((x,y)=>(x[1].q||'9').localeCompare(y[1].q||'9'));
  const ser=sdSeries(),fora=Object.values(ser).filter(s=>['alto','baixo'].includes(sdSt(s.pts.at(-1).m)));
