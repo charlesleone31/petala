@@ -633,7 +633,7 @@ textarea.ln{overflow:hidden}
 .gtag{font-style:normal;font:700 10.5px var(--fb);padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--pinkd) 13%,light-dark(#fff,#212121));color:light-dark(#7a5a68,#ccbac2)}.gtag.q{background:light-dark(#e8f1ec,#263e30);color:light-dark(#4d7a63,#b8d2c5)}.gtag.u{background:color-mix(in srgb,var(--pinkd) 11%,light-dark(#fff,#212121));color:var(--pinkd)}.gdes{color:#a08f98}
 .grempty{text-align:center;padding:60px 20px;border:1.5px dashed color-mix(in srgb,var(--pinkd) 24%,light-dark(#fff,#212121));border-radius:22px;display:flex;flex-direction:column;gap:6px;color:#8f7d87}.grempty b{font:400 24px var(--ft);color:var(--pinkd)}
 .gedit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;margin-top:10px}
-.gbig{aspect-ratio:3/4;border-radius:22px;background:color-mix(in srgb,var(--pinkd) 6%,light-dark(#fff,#212121));display:grid;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--pinkd) 16%,light-dark(#fff,#212121))}.gbig img{width:100%;height:100%;object-fit:cover}.gbig.cut{background:color-mix(in srgb,var(--pinkd) 6%,light-dark(#fff,#212121)) radial-gradient(color-mix(in srgb,var(--pinkd) 17%,light-dark(#fff,#212121)) 1px,transparent 1.2px) 0 0/16px 16px;padding:18px}.gbig.cut img{object-fit:contain;filter:drop-shadow(0 10px 16px #00000022)}
+.gbig{aspect-ratio:3/4;border-radius:22px;background:color-mix(in srgb,var(--pinkd) 6%,light-dark(#fff,#212121));display:grid;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--pinkd) 16%,light-dark(#fff,#212121))}.gbig img{width:100%;height:100%;object-fit:cover}.gbig.cut{background:#fff;padding:18px}.gbig.cut img{object-fit:contain}
 .gpbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.gpbt label{cursor:pointer}.gnote{font-size:12.5px;color:#8f7d87;margin:4px 0}
 .gform{display:flex;flex-direction:column;gap:12px}.gform>label,.gform .two>label{display:flex;flex-direction:column;gap:4px;font:700 11px var(--fb);letter-spacing:.06em;text-transform:uppercase;color:#a08f98}
 .gform select{border:0;border-bottom:1px solid var(--rule);background:none;font:16px var(--fb);color:var(--ink);padding:8px 0;text-transform:none;letter-spacing:0}
@@ -3319,7 +3319,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='27/12 · 16';
+const APPV='27/12 · 17';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -4165,15 +4165,43 @@ const grUse=id=>Object.values(grO().lk).filter(l=>l&&Object.values(l.sl||{}).inc
 const GIMG=(k,cls='')=>k?`<img class="${cls}" data-gimg="${k}" alt="">`:`<span class="gnoimg">sem foto</span>`;
 
 /* foto: melhora e tira o fundo */
-async function grPhoto(file){const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();
- const sc=Math.min(1,1600/Math.max(im.width,im.height)),W=Math.round(im.width*sc),Hh=Math.round(im.height*sc),c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,Hh);URL.revokeObjectURL(url);
+/* Recorte com IA no próprio aparelho (ISNet, licença Apache 2.0). A foto não sai do aparelho. */
+const ORTV='1.20.1',ORTB=`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORTV}/dist/`;
+const MLBASE=()=>(CLOUD&&CLOUD.url?'':'https://charlesleone31.github.io/petala/')+'modelos/';
+let ISN=null;
+async function grLoadML(){if(ISN)return ISN;
+ if(!window.ort)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=ORTB+'ort.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ ort.env.wasm.wasmPaths=ORTB;ort.env.wasm.numThreads=1;
+ const r=await fetch(MLBASE()+'isnet_q.onnx');if(!r.ok)throw new Error('modelo');
+ ISN=await ort.InferenceSession.create(new Uint8Array(await r.arrayBuffer()),{executionProviders:['wasm'],graphOptimizationLevel:'all'});return ISN}
+async function grCutML(c){const W=c.width,H=c.height,S2=1024;const msg=document.getElementById('grmsg');if(msg)msg.textContent=ISN?'Tirando o fundo com IA…':'Preparando a IA de recorte (só na primeira vez, pode levar um pouco)…';
+ const ses=await grLoadML();if(msg)msg.textContent='Tirando o fundo com IA…';await new Promise(r=>setTimeout(r,30));
+ const t=document.createElement('canvas');t.width=t.height=S2;const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(c,0,0,S2,S2);const d=tx.getImageData(0,0,S2,S2).data,n=S2*S2,f=new Float32Array(3*n);
+ for(let i=0;i<n;i++){f[i]=d[i*4]/255-.5;f[n+i]=d[i*4+1]/255-.5;f[2*n+i]=d[i*4+2]/255-.5}
+ const inp=new ort.Tensor('float32',f,[1,3,S2,S2]),out=await ses.run({[ses.inputNames[0]]:inp}),o=out[ses.outputNames[0]].data;
+ let mn=1e9,mx=-1e9;for(let i=0;i<n;i++){const v=o[i];if(v<mn)mn=v;if(v>mx)mx=v}const rg=mx-mn||1;
+ const mi=tx.createImageData(S2,S2);for(let i=0;i<n;i++){let a=((o[i]-mn)/rg-.35)/.45;a=a<0?0:a>1?1:a;mi.data[i*4+3]=Math.round(a*255)}tx.putImageData(mi,0,0);
+ const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mx2=mc.getContext('2d',{willReadFrequently:true});mx2.imageSmoothingQuality='high';mx2.drawImage(t,0,0,W,H);const ma=mx2.getImageData(0,0,W,H).data;
+ const x=c.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,W,H),p=id.data;let x0=W,y0=H,x1=0,y1=0,cnt=0;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=j*W+i,a=ma[q*4+3];p[q*4+3]=a;if(a>40){cnt++;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
+ if(cnt<W*H*.02||cnt>W*H*.97)return null;
+ const o2=document.createElement('canvas');o2.width=W;o2.height=H;o2.getContext('2d').putImageData(id,0,0);
+ const pad=Math.round(Math.max(x1-x0,y1-y0)*.05),cw=x1-x0+1+pad*2,ch=y1-y0+1+pad*2,c2=document.createElement('canvas');c2.width=cw;c2.height=ch;c2.getContext('2d').drawImage(o2,x0-pad,y0-pad,cw,ch,0,0,cw,ch);
+ let c3=c2;const lim=1400;if(Math.max(cw,ch)>lim){const k=lim/Math.max(cw,ch);c3=document.createElement('canvas');c3.width=Math.round(cw*k);c3.height=Math.round(ch*k);const z=c3.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(c2,0,0,c3.width,c3.height)}
+ let u=c3.toDataURL('image/webp',.92);if(!u.startsWith('data:image/webp'))u=c3.toDataURL('image/png');return{cut:u,ar:cw/ch}}
+async function grPhoto(file,raw){const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();
+ const mxd=Math.max(im.width,im.height),sc=mxd<1400?Math.min(2,1400/mxd):Math.min(1,2000/mxd),W=Math.round(im.width*sc),Hh=Math.round(im.height*sc),c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,W,Hh);URL.revokeObjectURL(url);
  const id=x.getImageData(0,0,W,Hh),p=id.data,N=W*Hh;
  // níveis automáticos (1% e 99%) e um pouco mais de cor
  const hist=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];for(let i=0;i<N;i++){hist[0][p[i*4]]++;hist[1][p[i*4+1]]++;hist[2][p[i*4+2]]++}
  const lo=[],hi=[];for(let ch=0;ch<3;ch++){let a=0;for(let v=0;v<256;v++){a+=hist[ch][v];if(a>N*.01){lo[ch]=v;break}}a=0;for(let v=255;v>=0;v--){a+=hist[ch][v];if(a>N*.01){hi[ch]=v;break}}}
  const L0=Math.min(...lo)*.6,H0=255-(255-Math.max(...hi))*.6,rng=Math.max(120,H0-L0);
  for(let i=0;i<N;i++){let r=(p[i*4]-L0)*255/rng,g2=(p[i*4+1]-L0)*255/rng,b=(p[i*4+2]-L0)*255/rng;const l=(r+g2+b)/3;r=l+(r-l)*1.05;g2=l+(g2-l)*1.05;b=l+(b-l)*1.05;p[i*4]=r;p[i*4+1]=g2;p[i*4+2]=b}
- x.putImageData(id,0,0);const full=c.toDataURL('image/jpeg',.9);
+ // nitidez (máscara de desfoque leve); mais forte quando a foto era pequena
+ if(!raw){const amt=sc>1?.9:.55,src=new Uint8ClampedArray(p);for(let j=1;j<Hh-1;j++)for(let i=1;i<W-1;i++){const q=(j*W+i)*4;for(let ch=0;ch<3;ch++){const k=q+ch,bl=(src[k]*4+src[k-4]+src[k+4]+src[k-W*4]+src[k+W*4]+src[k-W*4-4]+src[k-W*4+4]+src[k+W*4-4]+src[k+W*4+4])/12;p[k]=src[k]+(src[k]-bl)*amt}}}
+ x.putImageData(id,0,0);const full=c.toDataURL('image/jpeg',.92);
+ try{const r=await grCutML(c);if(r)return{full,cut:r.cut,ar:r.ar}}catch(e){console.warn('recorte IA',e)}
+ x.putImageData(id,0,0);
  // fundo: cor da borda, preenchimento a partir das bordas
  const bd=[];for(let i=0;i<W;i+=4){bd.push(i,(Hh-1)*W+i)}for(let j=0;j<Hh;j+=4){bd.push(j*W,j*W+W-1)}
  const med=ch=>{const a=bd.map(q=>p[q*4+ch]).sort((u,v)=>u-v);return a[a.length>>1]},bg=[med(0),med(1),med(2)];
@@ -4223,7 +4251,7 @@ V.gitem=a=>{const G=grO(),v=G.it[a];if(!v)return `<div class="pg">${H('Guarda-ro
  const p=`gr.it.${a}`,sub=GRSUB[v.c]||[],tams=GRTAM[v.c],u=grUse(a);
  return `<div class="pg gr"><a class="grback" href="#guarda-${v.c}">‹ ${esc(GRC.find(c=>c[0]===v.c)?.[1]||'Guarda-roupa')}</a>${H(v.n||'Novo item',GRC.find(c=>c[0]===v.c)?.[1]||'','')}
 <div class="gedit"><div class="gphoto"><div class="gbig${v.kc&&!v.orig?' cut':''}">${GIMG(v.orig||!v.kc?v.k:v.kc)}</div>
-<div class="gpbt"><label class="pill sm">📷 ${v.k?'Trocar foto':'Pôr foto'}<input type="file" accept="image/*" data-grph="${a}" hidden></label><button class="pill sm" data-grpaste="1">📋 Colar foto</button>${v.kc?`<button class="pill sm" data-grorig="${a}">${v.orig?'Mostrar sem fundo':'Mostrar fundo original'}</button>`:v.k?'<small class="gnote">Não deu para tirar o fundo dessa foto. Ela fica com o fundo original. Fotos num fundo liso (cama, chão, parede) funcionam melhor.</small>':''}</div></div>
+<div class="gpbt"><label class="pill sm">📷 ${v.k?'Trocar foto':'Pôr foto'}<input type="file" accept="image/*" data-grph="${a}" hidden></label><button class="pill sm" data-grpaste="1">📋 Colar foto</button>${v.k?`<button class="pill sm" data-grrecut="${a}">✨ Refazer recorte com IA</button>`:''}${v.kc?`<button class="pill sm" data-grorig="${a}">${v.orig?'Mostrar sem fundo':'Mostrar fundo original'}</button>`:v.k?'<small class="gnote">Não deu para tirar o fundo dessa foto. Ela fica com o fundo original. Fotos num fundo liso (cama, chão, parede) funcionam melhor.</small>':''}</div></div>
 <div class="gform">
 <label>Nome${I(p+'.n','Ex.: Blusa de linho branca','data-rr')}</label>
 <label>Categoria<select data-b="${p}.c" data-rr>${GRC.map(([k,l])=>`<option value="${k}"${v.c===k?' selected':''}>${l}</option>`).join('')}</select></label>
@@ -4276,8 +4304,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-grne
  if(d.grnlk){const id=grId();G.lk[id]={n:'',d:'',sl:{},ts:Date.now()};window.__grlk=id;save();location.hash='provador-'+id;render();return}});
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-grq]')){window.__grq=e.target.value;clearTimeout(window.__grqt);window.__grqt=setTimeout(()=>{const s=e.target.selectionStart;render(true);const n=document.querySelector('[data-grq]');if(n){n.focus();n.setSelectionRange(s,s)}},250)}});
 document.addEventListener('change',async e=>{const t=e.target;if(!t.matches||!t.matches('[data-gradd],[data-grph]')||!t.files||!t.files[0])return;grSetFile(t.files[0],t.dataset.grph||'',t.dataset.gradd||'roupa',t.closest('label'))});
-async function grSetFile(file,phId,cat,lab){const msg=document.getElementById('grmsg');if(msg){msg.hidden=false;msg.textContent='Melhorando a foto e tirando o fundo…'}if(lab)lab.classList.add('busy');
- try{const r=await grPhoto(file),G=grO(),id=phId||grId(),key='gr'+grId(),v=G.it[id]||(G.it[id]={c:cat||'roupa',q:1,ts:Date.now()});
+async function grSetFile(file,phId,cat,lab,raw){const msg=document.getElementById('grmsg');toastMc('✨ Melhorando a foto e tirando o fundo… pode levar alguns segundos.');if(msg){msg.hidden=false;msg.textContent='Melhorando a foto e tirando o fundo…'}if(lab)lab.classList.add('busy');
+ try{const r=await grPhoto(file,raw),G=grO(),id=phId||grId(),key='gr'+grId(),v=G.it[id]||(G.it[id]={c:cat||'roupa',q:1,ts:Date.now()});
   await iput(key,r.full);v.k=key;if(r.cut){const kc=key+'c';await iput(kc,r.cut);v.kc=kc}else delete v.kc;v.orig=false;v.ts=v.ts||Date.now();try{v.hex=await grColor(r.cut||r.full)}catch(e){}save();
   if(phId)render(true);else location.hash='gitem-'+id;toastMc('Foto colocada ✓')}
  catch(err){if(msg)msg.textContent='Não consegui abrir essa foto. Tente outra.';if(lab)lab.classList.remove('busy');toastMc('Não consegui usar essa imagem.')}}
@@ -4288,7 +4316,7 @@ async function grFromDT(ctx,dt){let f=[...(dt.files||[])].find(x=>x.type&&x.type
   if(url){try{const r=await fetch(url.split('\n')[0].trim());f=await r.blob();if(!f.type.startsWith('image/'))throw 0}catch(e){toastMc('Esse site não deixa puxar a imagem. Use "Copiar imagem" (toque e segure na foto) e cole aqui.');return}}}
  if(f)await grSetFile(f,ctx.id,ctx.cat)}
 async function grPasteBtn(){const ctx=grDropCtx();if(!ctx)return;try{if(!navigator.clipboard||!navigator.clipboard.read)throw 0;const its=await navigator.clipboard.read();for(const it of its){const t=it.types.find(x=>x.startsWith('image/'));if(t){await grSetFile(await it.getType(t),ctx.id,ctx.cat);return}}toastMc('Não há imagem copiada. Toque e segure na foto e escolha "Copiar".')}catch(e){toastMc('Não consegui ler o que foi copiado. Tente colar com ⌘V (ou segurar e Colar).')}}
-document.addEventListener('click',e=>{if(e.target.closest('[data-grpaste]'))grPasteBtn()});
+document.addEventListener('click',async e=>{if(e.target.closest('[data-grpaste]'))return grPasteBtn();const b=e.target.closest('[data-grrecut]');if(!b)return;const v=grO().it[b.dataset.grrecut];if(!v||!v.k)return;b.disabled=true;b.textContent='Recortando…';try{const u=await iget(v.k);if(!u)throw 0;await grSetFile(await (await fetch(u)).blob(),b.dataset.grrecut,v.c,null,1)}catch(err){toastMc('Não consegui refazer o recorte.');b.disabled=false}});
 document.addEventListener('paste',async e=>{const ctx=grDropCtx();if(!ctx||!e.clipboardData)return;const cd=e.clipboardData,hasImg=[...(cd.items||[])].some(x=>x.kind==='file'&&x.type.startsWith('image/'));const tx=(cd.getData('text/plain')||'').trim();const inField=e.target.closest&&e.target.closest('input,textarea');
  if(hasImg||(!inField&&/^https?:\/\/\S+\.(png|jpe?g|webp|gif|avif)(\?\S*)?$/i.test(tx))){e.preventDefault();await grFromDT(ctx,cd)}});
 document.addEventListener('dragover',e=>{if(grDropCtx())e.preventDefault()});
