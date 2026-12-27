@@ -3319,7 +3319,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='27/12 · 17';
+const APPV='27/12 · 18';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3818,13 +3818,13 @@ function startCloud(){window.__uid=SESSION.user.id;
  onSave=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(push,1200)};
  cloudImgPut=async(k,v)=>{try{const b=await(await fetch(v)).blob();await SB.storage.from('fotos').upload(`${SESSION.user.id}/${k}.jpg`,b,{upsert:true,contentType:b.type||'image/jpeg'})}catch(e){}};
  cloudImgGet=async k=>{try{const{data}=await SB.storage.from('fotos').download(`${SESSION.user.id}/${k}.jpg`);if(!data)return null;return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(data)})}catch(e){return null}};
- applyCfg();if(!location.hash||location.hash==='#entrar')location.replace(`#dia-${TK}`);render();pull(true).then(()=>setTimeout(autoCopia,6000))}
+ applyCfg();if(!location.hash||location.hash==='#entrar')location.replace(`#dia-${TK}`);render();pull(true).then(()=>{setTimeout(autoCopia,6000);setTimeout(()=>ouSync(false,true),1500)})}
 async function initCloud(){if(!CLOUD.url){render();return}
  document.getElementById('main').innerHTML='<div class="pg"><p class="note">Abrindo seu planner…</p></div>';
  try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
  catch(e){render();syncShow('Sem internet: usando o que está no aparelho',true);return}
  SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){SESSION=ses;authMode='nova';authMsg='';location.hash='entrar';render();return}
+ SB.auth.onAuthStateChange((ev,ses)=>{if(ses&&(ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN'||ev==='USER_UPDATED'))SESSION=ses;if(ev==='PASSWORD_RECOVERY'){SESSION=ses;authMode='nova';authMsg='';location.hash='entrar';render();return}
   if(ev==='SIGNED_OUT'){SESSION=null;window.__uid=null;onSave=null;cloudImgPut=cloudImgGet=null;S={};location.hash='entrar';render()}});
  const{data}=await SB.auth.getSession();SESSION=data.session;if(SESSION)startCloud();else{location.replace('#entrar');render()}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});setInterval(()=>{if(document.visibilityState==='visible')pull()},45000);
@@ -5291,9 +5291,10 @@ function dnBody(D){const L=Object.entries(D.dn).filter(([,x])=>x).sort((a,b)=>(b
 <label class="sdsm">Observações${A(p+'.o','O que ajudou, o que piorou…','ln s')}</label></div>`}).join('')||'<p class="gnote">Quando ficar doente, toque em "+ Fiquei doente" e anote o motivo, os sintomas e os remédios. Fica o histórico para mostrar ao médico.</p>'}</div>`}
 const OUR=()=>{S.oura=S.oura||{d:{}};S.oura.d=S.oura.d||{};return S.oura};
 const ouLive=()=>!!(CLOUD.url&&SB&&SESSION);
-async function ouSync(force){const O=OUR();if(!ouLive()||!O.on)return;if(!force&&Date.now()-(O.ts||0)<9e5)return;O.ts=Date.now();
- try{const r=await fetch(CLOUD.url+'/functions/v1/oura',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+SESSION.access_token},body:JSON.stringify({})});const j=await r.json();
-  if(!j.connected){O.on=false;save();render(true);return}Object.entries(j.days||{}).forEach(([k,v])=>{O.d[k]={...O.d[k],...v};if(v.h&&!g(`d.${k}.sono`))sv(`d.${k}.sono`,Math.round(v.h*2)/2)});save();render(true)}catch(e){}}
+async function ouSync(force,probe){const O=OUR();if(!ouLive()||(!O.on&&!probe))return;if(!force&&!probe&&Date.now()-(O.ts||0)<9e5)return;
+ try{const{data:sd}=await SB.auth.getSession();const tk=sd&&sd.session&&sd.session.access_token;if(!tk)return;if(sd.session)SESSION=sd.session;
+  const r=await fetch(CLOUD.url+'/functions/v1/oura',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+tk},body:JSON.stringify({})});if(!r.ok)return;const j=await r.json();
+  if(j.connected===false){if(O.on){O.on=false;save();render(true)}return}if(!j.connected)return;O.ts=Date.now();if(!O.on){O.on=true;window.__sdt=window.__sdt||'oura'}Object.entries(j.days||{}).forEach(([k,v])=>{O.d[k]={...O.d[k],...v};if(v.h&&!g(`d.${k}.sono`))sv(`d.${k}.sono`,Math.round(v.h*2)/2)});save();render(true)}catch(e){}}
 function ouExemplo(){const O=OUR(),t=P(TK);for(let i=0;i<14;i++){const k=K(add(t,-i)),r=n=>Math.round(n);O.d[k]={sl:r(68+Math.sin(i)*12+i%3*3),rd:r(72+Math.cos(i)*10),ac:r(70+(i*7)%20),st:r(5200+(i*1337)%6000),kc:r(250+(i*53)%300),h:Math.round((6.4+Math.sin(i/2)*1.1)*10)/10,fc:r(56+i%5),hrv:r(38+(i*5)%20)}}O.ex=1;save();render(true)}
 const ouRing=(v,max,c,lab,txt)=>{const p=v==null?0:Math.max(0,Math.min(1,v/max)),C=2*Math.PI*26;return `<div class="our"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" style="stroke:${c};stroke-dasharray:${C*p} ${C}"/></svg><b>${v==null?'–':(txt??v)}</b><small>${lab}</small></div>`};
 const ouCard=()=>{const O=S.oura;if(!O||!O.d)return '';const dk=Object.keys(O.d).filter(k=>O.d[k]).sort();if(!dk.length)return '';
