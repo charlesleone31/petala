@@ -964,6 +964,15 @@ html[data-bl="tema"] :is(.mtile,.hbc):nth-child(3n+1),html[data-bl="tema"] :is(.
 .ouchip{display:inline-block;margin-top:6px;font-size:12px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,#8d6bb8 14%,transparent);color:var(--ink);text-decoration:none}
 @media(max-width:700px){.ougrid{grid-template-columns:1fr 1fr}.ouch{grid-template-columns:1fr!important}}
 .cplist{display:flex;flex-direction:column;gap:8px;margin:6px 0}.cprow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line,#eadfe2);border-radius:14px;background:var(--card,#fff)}.cprow small{opacity:.65;margin-left:6px}.cprow .grprov{margin-left:6px;padding:6px 12px;font-size:.85em}
+.dash>.dc.ourc{grid-column:1/-1!important;background:linear-gradient(135deg,color-mix(in srgb,#8d6bb8 9%,light-dark(#fff,#212121)),light-dark(#fff,#1d1d1d))}
+.ourgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 6px}
+.our{position:relative;display:flex;flex-direction:column;align-items:center}.our svg{width:84px;height:84px;transform:rotate(-90deg)}.our circle{fill:none;stroke-width:7;stroke-linecap:round}.our .bg{stroke:color-mix(in srgb,var(--ink) 9%,transparent)}
+.our b{position:absolute;top:28px;font-size:20px;font-family:var(--fT,serif)}.our small{margin-top:4px;font-size:12px;opacity:.75}
+.ourst{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:13px;margin:6px 0}.ourst b{font-size:15px}
+.ourtip{margin:8px 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#8d6bb8 10%,transparent);font-size:13.5px}
+.ourwk{display:flex;gap:6px;align-items:flex-end;height:54px}.ourwk span{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}.ourwk i{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:#a9c9bb}.ourwk i.hi{background:#5fa98a}.ourwk i.lo{background:#e3a3a3}.ourwk em{font-size:10px;font-style:normal;opacity:.6;margin-top:2px}
+@media(max-width:560px){.our svg{width:64px;height:64px}.our b{top:20px;font-size:16px}}
+.ourl{margin:6px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
 </style>
 </head>
 <body>
@@ -5192,6 +5201,16 @@ async function ouSync(force){const O=OUR();if(!ouLive()||!O.on)return;if(!force&
  try{const r=await fetch(CLOUD.url+'/functions/v1/oura',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+SESSION.access_token},body:JSON.stringify({})});const j=await r.json();
   if(!j.connected){O.on=false;save();render(true);return}Object.entries(j.days||{}).forEach(([k,v])=>{O.d[k]={...O.d[k],...v};if(v.h&&!g(`d.${k}.sono`))sv(`d.${k}.sono`,Math.round(v.h*2)/2)});save();render(true)}catch(e){}}
 function ouExemplo(){const O=OUR(),t=P(TK);for(let i=0;i<14;i++){const k=K(add(t,-i)),r=n=>Math.round(n);O.d[k]={sl:r(68+Math.sin(i)*12+i%3*3),rd:r(72+Math.cos(i)*10),ac:r(70+(i*7)%20),st:r(5200+(i*1337)%6000),kc:r(250+(i*53)%300),h:Math.round((6.4+Math.sin(i/2)*1.1)*10)/10,fc:r(56+i%5),hrv:r(38+(i*5)%20)}}O.ex=1;save();render(true)}
+const ouRing=(v,max,c,lab,txt)=>{const p=v==null?0:Math.max(0,Math.min(1,v/max)),C=2*Math.PI*26;return `<div class="our"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" style="stroke:${c};stroke-dasharray:${C*p} ${C}"/></svg><b>${v==null?'–':(txt??v)}</b><small>${lab}</small></div>`};
+const ouCard=()=>{const O=S.oura;if(!O||!O.d)return '';const dk=Object.keys(O.d).filter(k=>O.d[k]).sort();if(!dk.length)return '';
+ const lk=[...dk].reverse().find(k=>O.d[k].sl!=null||O.d[k].rd!=null)||dk[dk.length-1],L=O.d[lk],stk=[...dk].reverse().find(k=>O.d[k].st!=null),st=stk?O.d[stk].st:null,ak=[...dk].reverse().find(k=>O.d[k].ac!=null),ac=ak?O.d[ak].ac:null;
+ const rd=L.rd,tip=rd==null?'Abra o app do Oura para ele enviar a última noite.':rd>=85?'🌟 Corpo bem recuperado: bom dia para treino forte e tarefas difíceis.':rd>=70?'🙂 Recuperação boa: siga a rotina normal, com pausas.':'🌙 Corpo pedindo descanso: pegue leve, beba água e durma cedo hoje.';
+ const last7=dk.slice(-7),hh=L.h!=null?(()=>{const t=Math.round(L.h*60);return Math.floor(t/60)+'h'+String(t%60).padStart(2,'0')})():null,[y,m,dd]=lk.split('-');
+ return `<section class="dc ourc"><div class="dch"><div><h2>💍 Meu Oura</h2><p>Última noite: ${dd}/${m}</p></div><a class="dbtn sm" href="#saude" onclick="window.__sdt='oura'">Ver tudo</a></div>
+ <div class="ourgrid">${ouRing(L.sl,100,'#8d6bb8','Sono')}${ouRing(rd,100,'#5fa98a','Prontidão')}${ouRing(ac,100,'#e09a5a','Atividade')}${ouRing(st,8000,'#d46a8c','Passos',st!=null?(st>=1000?(st/1000).toFixed(1).replace('.',',')+'k':st):null)}</div>
+ <div class="ourst"><span>😴 <b>${hh??'–'}</b> dormidas</span><span>❤️ <b>${L.fc??'–'}</b> bpm em repouso</span><span>〰️ <b>${L.hrv??'–'}</b> ms de VFC</span></div>
+ <p class="ourtip">${tip}</p>
+ <p class="ourl">Prontidão nos últimos dias</p><div class="ourwk" title="Prontidão nos últimos dias">${last7.map(k=>{const v=O.d[k].rd;return `<span><i style="height:${v?Math.max(8,(v-40)/60*100):4}%"${v>=85?' class="hi"':v&&v<70?' class="lo"':''}></i><em>${k.slice(8)}</em></span>`}).join('')}</div></section>`};
 const ouBody=()=>{const O=OUR(),dk=Object.keys(O.d).filter(k=>O.d[k]).sort(),t=dk.length?P(dk[dk.length-1]):P(TK),ks=[...Array(14)].map((_,i)=>K(add(t,i-13))),last=[...dk].reverse().find(k=>O.d[k].sl!=null||O.d[k].rd!=null)||dk[dk.length-1],stk=[...dk].reverse().find(k=>O.d[k].st!=null),L=last?{...O.d[last],st:stk?O.d[stk].st:undefined}:null,has=dk.length;
  const conn=ouLive()?(O.on?`<button class="pill sm" data-ouact="sync">🔄 Sincronizar</button><button class="pill sm gdel" data-ouact="off">Desconectar</button>`:`<button class="grprov" data-ouact="on">💍 Conectar meu Oura</button>`):(O.ex?`<button class="pill sm gdel" data-ouact="limpar">Apagar exemplo</button>`:`<button class="grprov" data-ouact="ex">👀 Ver com dados de exemplo</button>`);
  const sc=(n,l,ic,u='')=>`<div class="ouk"><span>${ic}</span><b>${n??'–'}${n!=null?u:''}</b><small>${l}</small></div>`;
@@ -5512,7 +5531,8 @@ ${hb.length?hb.map((h,j)=>`<div class="rt${h.on?' on':''}" style="--c:${SPN[j%8]
 <a class="dbtn" href="#habitos-${m}">♡ Hábitos do mês</a></section>
 <section class="dc hid"><h2>Hidratação</h2><div class="big">${agua}<small> / ${AGM()} copos</small></div><p>${Math.round(Math.min(agua,AGM())/AGM()*100)}% da sua meta</p>${glass(agua)}<div class="hyb"><button data-agua="-1" aria-label="Menos um copo">−</button><button data-agua="1" class="pour">💧 Beber</button></div><div class="agwk">${[...Array(7)].map((_,i)=>{const dd=add(d,i-6),v=+g(`d.${K(dd)}.agua`)||0;return `<span title="${v} copos"><i style="height:${Math.min(100,v/AGM()*100)}%"${v>=AGM()?' class="ok"':''}></i><em>${WDS[dd.getDay()][0]}</em></span>`}).join('')}</div><a class="dbtn" href="#agua" title="Ver histórico" aria-label="Ver histórico">📊</a></section>
 <section class="dc slp"><h2>Sono</h2><div class="gw">${gauge(sono)}<div class="gv">${sono}<small>h</small></div></div><input type="range" min="0" max="12" step=".5" value="${sono}" data-b="d.${k}.sono" data-rr aria-label="Horas de sono">
-<div class="wk">${sem.map(s=>`<span><i style="height:${Math.min(100,s.v/9*100)}%"></i><em>${s.l}</em></span>`).join('')}</div><p class="mn">Meta: 8h${sono&&sono<8?` · faltaram ${8-sono}h`:''}</p>${S.oura&&S.oura.d&&S.oura.d[k]?`<a class="ouchip" href="#saude" onclick="window.__sdt='oura'">💍 Sono ${S.oura.d[k].sl??'–'} · Prontidão ${S.oura.d[k].rd??'–'}</a>`:''}</section>
+<div class="wk">${sem.map(s=>`<span><i style="height:${Math.min(100,s.v/9*100)}%"></i><em>${s.l}</em></span>`).join('')}</div><p class="mn">Meta: 8h${sono&&sono<8?` · faltaram ${8-sono}h`:''}</p></section>
+${ouCard()}
 ${skyCard(k)}
 <section class="dc shelf"><div class="dch"><div><h2>Sua estante</h2><p>${lidos} de ${books.length} livros lidos</p></div><a class="dbtn sm" href="#biblioteca">Abrir estante</a></div>
 <div class="sh">${books.length?books.slice(0,14).map((b,j)=>`<span class="bk${b.st===2?' rd':''}" style="--c:${SPN[j%8]};height:${78+(j*37)%30}%">${esc(b.t)}</span>`).join(''):`<span class="she">Adicione livros em Leituras</span>`}<a class="bk add" href="#biblioteca">+</a></div>
