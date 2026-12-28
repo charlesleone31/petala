@@ -3319,7 +3319,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 6';
+const APPV='28/12 · 7';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3846,7 +3846,7 @@ async function push(){if(!SB||!SESSION)return;if(pushing){pushAgain=true;return}
  catch(err){syncShow('Sem internet: salvo no aparelho',true);setTimeout(()=>{if(dirty)push()},15000)}
  finally{pushing=false;if(pushAgain){pushAgain=false;setTimeout(push,400)}}}
 document.addEventListener('focusout',()=>{if(window.__rrPend){window.__rrPend=0;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.b))render(true);else window.__rrPend=1},200)}});
-function startCloud(){window.__uid=SESSION.user.id;
+function startCloud(){window.__uid=SESSION.user.id;try{localStorage.setItem('pdm_uid',SESSION.user.id)}catch(e){}
  let local=null;try{local=JSON.parse(localStorage.getItem(LKEY()))}catch(e){}S=local||{};
  const nm=SESSION.user.user_metadata?.nome;if(nm&&!S.dono)S.dono=nm;
  try{if(localStorage.getItem(DKEY()))dirty=true}catch(e){}
@@ -3857,7 +3857,7 @@ function startCloud(){window.__uid=SESSION.user.id;
 async function initCloud(){if(!CLOUD.url){render();return}
  document.getElementById('main').innerHTML='<div class="pg"><p class="note">Abrindo seu planner…</p></div>';
  try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
- catch(e){render();syncShow('Sem internet: usando o que está no aparelho',true);return}
+ catch(e){const lu=localStorage.getItem('pdm_uid');if(lu){window.__uid=lu;try{S=JSON.parse(localStorage.getItem(LKEY()))||S}catch(x){}onSave=()=>{editN++;setDirty(true)};applyCfg()}render();syncShow('Sem internet: usando o que está no aparelho',true);window.addEventListener('online',()=>setTimeout(()=>location.reload(),800),{once:true});return}
  SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  SB.auth.onAuthStateChange((ev,ses)=>{if(ses&&(ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN'||ev==='USER_UPDATED'))SESSION=ses;if(ev==='PASSWORD_RECOVERY'){SESSION=ses;authMode='nova';authMsg='';location.hash='entrar';render();return}
   if(ev==='SIGNED_OUT'){SESSION=null;window.__uid=null;onSave=null;cloudImgPut=cloudImgGet=null;S={};location.hash='entrar';render()}});
