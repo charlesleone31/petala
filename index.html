@@ -3319,7 +3319,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 4';
+const APPV='28/12 · 5';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3803,19 +3803,54 @@ ${m!=='esqueci'?`<label for="ap">${m==='nova'?'Nova senha':'Senha'}</label><inpu
 <div class="alt">${m==='entrar'?'<button type="button" data-am="criar">Criar conta</button><button type="button" data-am="esqueci">Esqueci a senha</button>':'<button type="button" data-am="entrar">Já tenho conta</button>'}</div>
 ${authMsg?`<p class="msg${authErr?' err':''}">${esc(authMsg)}</p>`:''}</form></div>`};
 const ERR=e=>{const t=String(e?.message||e||'');return /Invalid login/i.test(t)?'E-mail ou senha incorretos.':/already registered/i.test(t)?'Esse e-mail já tem conta. Toque em "Já tenho conta".':/Email not confirmed/i.test(t)?'Confirme seu e-mail pelo link que enviamos antes de entrar.':/Password should/i.test(t)?'A senha precisa ter pelo menos 6 caracteres.':/fetch|network/i.test(t)?'Sem conexão. Confira a internet e tente de novo.':'Não deu certo: '+t};
+/* sincronização com junção: cada aparelho guarda a "base" (última versão igual à da nuvem) e junta campo por campo */
+let REMV=null,pushing=false,pushAgain=false,editN=0;
+const BKEY=()=>LKEY()+'_base',DKEY=()=>LKEY()+'_dirty';
+const isO=x=>x&&typeof x==='object'&&!Array.isArray(x),ss=x=>JSON.stringify(x,(k,v)=>isO(v)?Object.keys(v).sort().reduce((o,kk)=>(o[kk]=v[kk],o),{}):v),jeq=(a,b)=>a===b||ss(a)===ss(b);
+const getBase=()=>{try{return JSON.parse(localStorage.getItem(BKEY())||'null')}catch(e){return null}};
+const setBase=o=>{try{localStorage.setItem(BKEY(),JSON.stringify(o))}catch(e){}};
+const setDirty=v=>{dirty=v;try{v?localStorage.setItem(DKEY(),'1'):localStorage.removeItem(DKEY())}catch(e){}};
+function merge3(b,l,r,pref,path,conf){b=isO(b)?b:{};l=isO(l)?l:{};r=isO(r)?r:{};const o={};
+ new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{if(k==='_ts')return;const lv=l[k],rv=r[k],bv=b[k];let v;
+  if(k==='_conf'&&path===''){const seen=new Set(),all=[...(rv||[]),...(lv||[])].filter(c=>{const h=c&&(c.p+'|'+c.ts);if(!c||seen.has(h))return false;seen.add(h);return true});o[k]=all.slice(-40);return}
+  if(jeq(lv,rv))v=lv;else if(jeq(lv,bv))v=rv;else if(jeq(rv,bv))v=lv;
+  else if(isO(lv)&&isO(rv))v=merge3(bv,lv,rv,pref,path+k+'.',conf);
+  else if(lv==null)v=rv;else if(rv==null)v=lv;
+  else if(typeof lv==='string'&&typeof rv==='string'&&(lv.includes(rv)||rv.includes(lv)))v=lv.length>=rv.length?lv:rv;
+  else{const keep=pref==='r'?rv:lv,lost=pref==='r'?lv:rv;v=keep;conf.push({p:path+k,v:lost,ts:Date.now()})}
+  if(v!==undefined)o[k]=v});return o}
+function mergeWith(rm,pref){const base=getBase(),conf=[];const m=merge3(base||{},S,rm.data||{},base?'l':pref,'',conf);
+ if(conf.length)m._conf=[...(m._conf||[]),...conf].slice(-40);m._ts=Date.now();return{m,conf:conf.length}}
+function applyS(nv){const act=document.activeElement,typing=act&&act.dataset&&act.dataset.b;S=nv;try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}applyCfg();if(!typing)render(true);else window.__rrPend=1}
 async function pull(force){if(!SB||!SESSION)return;const{data,error}=await SB.from('planner').select('data,updated_at').eq('user_id',SESSION.user.id).maybeSingle();
  if(error){syncShow('Sem internet: salvo no aparelho',true);return}
  if(!data){if(has(S))push();return}
- const rt=Date.parse(data.updated_at);lastRemote=rt;
- if((S._ts||0)>rt+500){if(!dirty)push();return}
- if(force||(!dirty&&rt>(S._ts||0)+500)){const act=document.activeElement;if(!force&&act&&act.dataset&&act.dataset.b)return;S=data.data||{};S._ts=rt;try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}applyCfg();render(true)}}
-async function push(){if(!SB||!SESSION)return;dirty=true;syncShow('Salvando…',true);
- const ts=new Date(S._ts||Date.now()).toISOString();const{error}=await SB.from('planner').upsert({user_id:SESSION.user.id,data:S,updated_at:ts});
- if(error){syncShow('Sem internet: salvo no aparelho',true);setTimeout(push,15000);return}dirty=false;lastRemote=Date.parse(ts);syncShow('Salvo na sua conta')}
+ lastRemote=Date.parse(data.updated_at);
+ if(data.updated_at===REMV){if(dirty)push();return}
+ const base=getBase();
+ if(dirty||(!base&&has(S)&&!jeq(S,data.data))){push();return}
+ const act=document.activeElement;if(!force&&act&&act.dataset&&act.dataset.b)return;
+ const nv=data.data||{};nv._ts=lastRemote;REMV=data.updated_at;setBase(nv);applyS(nv)}
+async function push(){if(!SB||!SESSION)return;if(pushing){pushAgain=true;return}pushing=true;setDirty(true);syncShow('Salvando…',true);const uid=SESSION.user.id;
+ let ok=false;try{for(let t=0;t<5;t++){
+   const{data:rm,error:e1}=await SB.from('planner').select('data,updated_at').eq('user_id',uid).maybeSingle();if(e1)throw e1;
+   if(rm&&rm.updated_at!==REMV){const lt=S._ts||0,{m,conf}=mergeWith(rm,lt>=Date.parse(rm.updated_at)?'l':'r');applyS(m);if(conf)toastMc('Juntei o que foi escrito em outro aparelho ✓')}
+   const n0=editN,snap=JSON.parse(JSON.stringify(S)),ts=new Date(Math.max(Date.now(),rm?Date.parse(rm.updated_at)+1:0)).toISOString();
+   let res;if(rm){let q=SB.from('planner').update({data:snap,updated_at:ts}).eq('user_id',uid);if(!(t>=2&&rm.updated_at===push.prev))q=q.eq('updated_at',rm.updated_at);push.prev=rm.updated_at;res=await q.select('updated_at')}
+   else res=await SB.from('planner').insert({user_id:uid,data:snap,updated_at:ts}).select('updated_at');
+   if(res.error&&!rm)continue;if(res.error)throw res.error;
+   if(!res.data||!res.data.length)continue;
+   REMV=res.data[0].updated_at;lastRemote=Date.parse(REMV);setBase(snap);if(editN===n0)setDirty(false);syncShow('Salvo na sua conta');ok=true;
+   if(editN!==n0)pushAgain=true;break}
+  if(!ok){syncShow('Salvo no aparelho. Tento a nuvem de novo já já.',true);setTimeout(()=>{if(dirty)push()},8000)}}
+ catch(err){syncShow('Sem internet: salvo no aparelho',true);setTimeout(()=>{if(dirty)push()},15000)}
+ finally{pushing=false;if(pushAgain){pushAgain=false;setTimeout(push,400)}}}
+document.addEventListener('focusout',()=>{if(window.__rrPend){window.__rrPend=0;setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.b))render(true);else window.__rrPend=1},200)}});
 function startCloud(){window.__uid=SESSION.user.id;
  let local=null;try{local=JSON.parse(localStorage.getItem(LKEY()))}catch(e){}S=local||{};
  const nm=SESSION.user.user_metadata?.nome;if(nm&&!S.dono)S.dono=nm;
- onSave=()=>{dirty=true;clearTimeout(saveT);saveT=setTimeout(push,1200)};
+ try{if(localStorage.getItem(DKEY()))dirty=true}catch(e){}
+ onSave=()=>{editN++;setDirty(true);clearTimeout(saveT);saveT=setTimeout(push,1200)};
  cloudImgPut=async(k,v)=>{try{const b=await(await fetch(v)).blob();await SB.storage.from('fotos').upload(`${SESSION.user.id}/${k}.jpg`,b,{upsert:true,contentType:b.type||'image/jpeg'})}catch(e){}};
  cloudImgGet=async k=>{try{const{data}=await SB.storage.from('fotos').download(`${SESSION.user.id}/${k}.jpg`);if(!data)return null;return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(data)})}catch(e){return null}};
  applyCfg();if(!location.hash||location.hash==='#entrar')location.replace(`#dia-${TK}`);render();pull(true).then(()=>{setTimeout(autoCopia,6000);setTimeout(()=>ouSync(false,true),1500)})}
@@ -6055,7 +6090,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-open]')){
  if(d.cy){const v=((+g(d.cy)||0)+1)%((+d.n||1)+1);sv(d.cy,v);b.className='s'+v;return}
  if(d.aw){aliW=+d.aw;render(true);return}
  if(d.am){authMode=d.am;authMsg='';render();return}
- if('logout' in d){if(SB){if(dirty)await push();try{localStorage.removeItem(LKEY())}catch(e){}try{indexedDB.deleteDatabase('tati2027img')}catch(e){}await SB.auth.signOut()}return}
+ if('logout' in d){if(SB){if(dirty)await push();try{localStorage.removeItem(LKEY());localStorage.removeItem(BKEY());localStorage.removeItem(DKEY())}catch(e){}try{indexedDB.deleteDatabase('tati2027img')}catch(e){}await SB.auth.signOut()}return}
  if(d.hm){homeM=+d.hm;render(true);return}
  if(d.fo){S.cfg={...(S.cfg||{}),[d.fo]:+d.v};save();applyCfg();render(true);return}
  if('reset' in d){S.cfg={};save();document.documentElement.removeAttribute('style');applyCfg();render(true);return}
