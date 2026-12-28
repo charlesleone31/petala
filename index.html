@@ -3319,7 +3319,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='27/12 · 18';
+const APPV='28/12 · 1';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -4646,7 +4646,7 @@ ${f==='2'&&!now.length?'<p class="mcempty">Nada em andamento.</p>':''}</div>`};
 V.biblioteca=()=>mcPage('biblioteca');V.filmes=()=>mcPage('filmes');
 V.mitem=a=>{const [key,i]=(a||'').split('.');const M=MC[key];if(!M)return '';const p=`${key}.${i}`,st=+g(p+'.st')||0;
  return `<div class="pg gr mc"><a class="grback" href="#${key}">‹ ${M.n}</a>${H(g(p+'.t')||'Novo '+M.it,M.n,'')}
-<div class="gedit"><div class="gphoto" data-mcdrop="${p}"><div class="mcedc">${mcCover(key,i,1)}</div><div class="gpbt"><label class="pill sm">📷 ${g(p+'.k')?'Trocar foto':key==='quebra'?'Pôr foto (caixa ou montado)':'Pôr foto da capa'}<input type="file" accept="image/*" data-mcph="${p}" hidden></label>${g(p+'.k')?`<button class="pill sm" data-mcrm="${p}">Usar capa desenhada</button>`:''}</div><p class="gnote">Dica: arraste a imagem da capa para cá, ou copie a imagem (no site, botão direito → Copiar imagem) e cole aqui com ⌘V. No celular, use o botão da foto.</p></div>
+<div class="gedit"><div class="gphoto" data-mcdrop="${p}"><div class="mcedc">${mcCover(key,i,1)}</div><div class="gpbt"><label class="pill sm">📷 ${g(p+'.k')?'Trocar foto':key==='quebra'?'Pôr foto (caixa ou montado)':'Pôr foto da capa'}<input type="file" accept="image/*" data-mcph="${p}" hidden></label><button class="pill sm" data-mcpaste="${p}">📋 Colar capa</button>${g(p+'.k')?`<button class="pill sm" data-mcrm="${p}">Usar capa desenhada</button>`:''}</div><p class="gnote">Dica: no site, toque e segure na imagem da capa e escolha "Copiar". Aqui, toque em "📋 Colar capa" e depois em "Colar". No Mac também dá para usar ⌘V ou arrastar a imagem.</p></div>
 <div class="gform"><label>Título${I(p+'.t',key==='biblioteca'?'Ex.: O Peregrino':key==='quebra'?'Ex.: Jardim de lavandas':'Ex.: Orgulho e Preconceito','data-rr')}</label><label>${M.a}${I(p+'.a',key==='biblioteca'?'Ex.: John Bunyan':key==='quebra'?'Ex.: Grow, Ravensburger':'Ex.: Netflix','data-rr')}</label>
 ${key==='filmes'?`<label>Tipo<div class="gchips">${[['filme','Filme'],['serie','Série'],['doc','Documentário']].map(([k,l])=>`<button type="button" class="${g(p+'.tp')===k?'on':''}" data-grset="${p}.tp" data-v="${k}">${l}</button>`).join('')}</div></label>`:''}
 <label>Status<div class="gchips">${M.st.map((l,j)=>`<button type="button" class="${st===j+1?'on':''}" data-grset="${p}.st" data-v="${j+1}">${l}</button>`).join('')}</div></label>
@@ -4675,6 +4675,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mcnew],[da
  if(d.mcf!==undefined){window.__mcf=d.mcf;render(true);return}
  if(d.mcrm){sv(d.mcrm+'.k','');render(true);return}
  if(d.mcdel){const key=d.mcdel.split('.')[0];sv(d.mcdel,{});location.hash=key;return}});
+async function mcPasteBtn(p){try{if(!navigator.clipboard)throw 0;if(navigator.clipboard.read){const its=await navigator.clipboard.read();for(const it of its){const t=it.types.find(x=>x.startsWith('image/'));if(t)return mcSetBlob(p,await it.getType(t))}
+  for(const it of its){if(it.types.includes('text/plain')){const tx=(await (await it.getType('text/plain')).text()).trim();if(/^https?:\/\/\S+$/i.test(tx)){try{const b=await (await fetch(tx)).blob();if(b.type.startsWith('image/'))return mcSetBlob(p,b)}catch(e){}toastMc('Copiei um link, não a imagem. Toque e segure na capa e escolha "Copiar".');return}}}}
+ toastMc('Não há imagem copiada. No site, toque e segure na capa e escolha "Copiar".')}catch(e){toastMc('Não consegui ler o que foi copiado. Tente de novo e toque em "Colar" quando aparecer.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mcpaste]');if(b)mcPasteBtn(b.dataset.mcpaste)});
 async function mcSetBlob(p,blob){const v=await mcPhoto(blob),k='mc'+grId();await iput(k,v);sv(p+'.k',k);render(true);toastMc('Capa colocada ✓')}
 function toastMc(t){let el=document.getElementById('mctoast');if(!el){el=document.createElement('div');el.id='mctoast';document.body.appendChild(el)}el.textContent=t;el.className='on';clearTimeout(el._t);el._t=setTimeout(()=>el.className='',2200)}
 async function mcFromDT(p,dt){const f=[...(dt.files||[])].find(x=>x.type.startsWith('image/'));if(f)return mcSetBlob(p,f);
