@@ -1069,6 +1069,7 @@ html[data-bl="tema"] :is(.mtile,.hbc):nth-child(3n+1),html[data-bl="tema"] :is(.
 .fnx .fsw.on:after{left:21px}
 .fnx .fal strong{flex-shrink:0;font-weight:800}
 .fcl{display:grid;gap:6px}.fcli{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:14px;padding:8px 12px;font:500 14.5px var(--fb);text-align:left;cursor:pointer}.fcli span{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:light-dark(#f3ecee,#2d2729)}.fcli b{flex:1;font-weight:600;min-width:0}.fcli small{color:var(--mute);font-size:12px}.fcli i{font-style:normal;opacity:.6}.fcli.off{opacity:.55}.fcli.add{border-style:dashed;color:var(--mute)}
+.femo{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:5px;margin-top:-4px}.femo button{height:38px;border:1px solid var(--rule);background:var(--paper);border-radius:10px;font-size:19px;line-height:1;cursor:pointer;padding:0}.femo button.on{border:2px solid var(--acc,#c4577f);background:light-dark(#fbeef2,#3a2a30)}.fcor{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}.fcor button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 2px var(--paper);cursor:pointer;padding:0}.fcor button.on{border-color:var(--ink)}
 /*FINCSS:END*/
 </style>
 </head>
@@ -3399,7 +3400,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 14';
+const APPV='28/12 · 15';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -6167,7 +6168,7 @@ const fYm=()=>fst.ym||(fst.ym=TK.slice(0,7)),fNow=()=>TK.slice(0,7);
 const fL=ym=>FM[+ym.slice(5)-1]+' '+ym.slice(0,4),fl=ym=>FM[+ym.slice(5)-1].toLowerCase(),fDays=ym=>new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
 const b0=n=>(n<-.5?'−':'')+'R$ '+Math.abs(Math.round(n||0)).toLocaleString('pt-BR'),fM=n=>fst.olho?'R$ ••••':b0(n),fid=()=>grId(),fE=x=>esc(x==null?'':x);
 const fV=(o)=>Object.entries(o||{}).filter(([,v])=>v);
-const fCats=all=>{const X=fnS().catx;return [...GSC.map(c=>{const o=X[c[0]];return o?[c[0],o.n||c[1],o.e||c[2],c[3],o.h?1:0]:c}),...fV(fnS().cats).map(([k,c])=>[k,c.n,c.e||'🏷️',c.c||'#c9c0b8'])].filter(c=>all||!c[4])};
+const fCats=all=>{const X=fnS().catx;return [...GSC.map(c=>{const o=X[c[0]];return o?[c[0],o.n||c[1],o.e||c[2],o.c||c[3],o.h?1:0]:c}),...fV(fnS().cats).map(([k,c])=>[k,c.n,c.e||'🏷️',c.c||'#c9c0b8'])].filter(c=>all||!c[4])};
 const fCi=k=>fCats(1).find(c=>c[0]===k)||GSC.find(c=>c[0]==='out');
 const fCatOpts=(cur,q)=>{const L=fCats();if(cur&&!L.find(c=>c[0]===cur)){const c=fCi(cur);if(c[0]===cur)L.push(c)}return (q?'<option value="" selected>Escolher categoria…</option>':'')+L.map(x=>`<option value="${x[0]}"${!q&&x[0]===cur?' selected':''}>${x[2]} ${fE(x[1])}</option>`).join('')+'<option value="__new">＋ Nova categoria…</option><option value="__ed">✏️ Editar categorias…</option>'};
 const fPal=['#f2a7bd','#c9a7ef','#9fd3c0','#f6c87a','#8fb8e8','#f3a98a','#b5d27f','#e8a0d8','#7fd0e0','#d9b99b','#f28c8c','#a8b5c8'];
@@ -6367,10 +6368,14 @@ FA.nt=id=>{fst.ed=id;render(true);setTimeout(()=>{const i=document.querySelector
 FA.pago=id=>{const F=fnS(),ym=fYm();F.cfm[ym]=F.cfm[ym]||{};const o=F.cfm[ym][id]=F.cfm[ym][id]||{};o.p=o.p?0:1;save();render(true)};
 FA.traz=v=>{const F=fnS();F.ini[fYm()]=+v;save();render(true)};
 FA.txdel=id=>{const t=gsO().tx[id];if(!t)return;if(!confirm(`Apagar "${fNome(t.x)}" (${brl(t.v)})?`))return;gsO().tx[id]=null;fDone();toastMc('Apagado')};
-FA.catnew=cb=>fForm('Nova categoria',[{k:'n',l:'Nome',ph:'Ex.: Academia, Presentes'},{k:'e',l:'Ícone (emoji)',v:'🏷️',half:1},{k:'c',l:'Cor',t:'sel',o:fPal.map((c,i)=>[c,'Cor '+(i+1)]),half:1},{k:'p',l:'Quanto quer gastar por mês',t:'num',ph:'R$'}],v=>{if(!v.n)return;const F=fnS(),id='c'+fid();F.cats[id]={n:v.n,e:v.e||'🏷️',c:v.c};if(num(v.p))F.pl[id]=num(v.p);fDone();if(typeof cb==='function')cb(id)});
+const fEmoG=['🛒','🍎','🍔','🍕','☕','🍰','🍷','🚗','⛽','🚕','🚌','✈️','🏠','💡','💧','📶','📱','💻','🛋️','🧺','🧹','🔧','💊','🏥','🦷','💅','💇‍♀️','🧴','💄','👗','👟','👜','💍','🎁','🎉','🎂','💐','📚','🎓','✏️','🎨','🎮','🎬','🎵','📺','🏋️‍♀️','🧘‍♀️','⚽','🐾','🧸','👶','🍼','⛪','🙏','💼','🏦','💳','💰','📈','🧾','🌱','🏖️','🎄','🏷️'];
+const fEmoF=v=>[{k:'e',l:'Ícone',v},{html:`<div class="femo">${fEmoG.map(e=>`<button type="button" class="${e===v?'on':''}" data-fnemo="${e}">${e}</button>`).join('')}</div>`}];
+const fCorF=v=>({html:`<label>Cor<div class="fcor">${fPal.map(c=>`<button type="button" class="${c===v?'on':''}" data-fncor="${c}" style="background:${c}" aria-label="Cor"></button>`).join('')}</div><input type="hidden" data-fk="c" value="${v}"></label>`});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fnemo],[data-fncor]');if(!b)return;e.preventDefault();const em=b.dataset.fnemo!=null,i=document.querySelector(`#fnmod [data-fk="${em?'e':'c'}"]`);if(i)i.value=em?b.dataset.fnemo:b.dataset.fncor;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+FA.catnew=cb=>fForm('Nova categoria',[{k:'n',l:'Nome',ph:'Ex.: Academia, Presentes'},...fEmoF('🏷️'),fCorF(fPal[0]),{k:'p',l:'Quanto quer gastar por mês',t:'num',ph:'R$'}],v=>{if(!v.n)return;const F=fnS(),id='c'+fid();F.cats[id]={n:v.n,e:v.e||'🏷️',c:v.c};if(num(v.p))F.pl[id]=num(v.p);fDone();if(typeof cb==='function')cb(id)});
 FA.cated=(k,back)=>{const F=fnS(),c=fCi(k),cus=!!F.cats[k],fix=k==='out'||k==='emp',bk=()=>{if(back)FA.catlist()};
- fForm(`${c[2]} ${c[1]}`,[{k:'n',l:'Nome',v:c[1]},{k:'e',l:'Ícone (emoji)',v:c[2],half:1},{k:'p',l:'Quanto quer gastar por mês',t:'num',v:F.pl[k]||'',ph:'R$',half:1},...(!cus&&!fix?[{k:'h',t:'chk',l:'Nas listas',cl:'Esconder esta categoria das listas',v:c[4]}]:[])],
- v=>{if(cus){F.cats[k].n=v.n||c[1];F.cats[k].e=v.e||c[2]}else{const g=GSC.find(x=>x[0]===k);F.catx[k]={n:v.n&&v.n!==g[1]?v.n:'',e:v.e&&v.e!==g[2]?v.e:'',h:v.h?1:0};if(!F.catx[k].n&&!F.catx[k].e&&!F.catx[k].h)F.catx[k]=null}const p=num(v.p);if(p)F.pl[k]=p;else F.pl[k]=null;fDone();bk()},
+ fForm(`${c[2]} ${c[1]}`,[{k:'n',l:'Nome',v:c[1]},...fEmoF(c[2]),fCorF(c[3]),{k:'p',l:'Quanto quer gastar por mês',t:'num',v:F.pl[k]||'',ph:'R$'},...(!cus&&!fix?[{k:'h',t:'chk',l:'Nas listas',cl:'Esconder esta categoria das listas',v:c[4]}]:[])],
+ v=>{if(cus){F.cats[k].n=v.n||c[1];F.cats[k].e=v.e||c[2];if(v.c)F.cats[k].c=v.c}else{const g=GSC.find(x=>x[0]===k);F.catx[k]={n:v.n&&v.n!==g[1]?v.n:'',e:v.e&&v.e!==g[2]?v.e:'',c:v.c&&v.c!==g[3]?v.c:'',h:v.h?1:0};if(!F.catx[k].n&&!F.catx[k].e&&!F.catx[k].c&&!F.catx[k].h)F.catx[k]=null}const p=num(v.p);if(p)F.pl[k]=p;else F.pl[k]=null;fDone();bk()},
  cus?{onDel:()=>{F.cats[k]=null;F.pl[k]=null;fDone();bk()},del:'Apagar categoria',sub:'As compras desta categoria vão para Outros se você apagar.'}:{sub:'Mudar o nome ou o ícone vale para todas as compras desta categoria.'})};
 FA.catlist=()=>fForm('Categorias',[{html:`<div class="fcl">${fCats(1).map(c=>`<button type="button" class="fcli${c[4]?' off':''}" data-fncl="${c[0]}"><span style="background:${c[3]}">${c[2]}</span><b>${fE(c[1])}</b><small>${c[4]?'escondida':fnS().cats[c[0]]?'sua':''}</small><i>✏️</i></button>`).join('')}<button type="button" class="fcli add" data-fncl="__new"><span>＋</span><b>Nova categoria</b></button></div>`}],()=>fClose(),{ok:'Pronto',sub:'Toque numa categoria para mudar o nome, o ícone ou esconder.'});
 /* escolher "Nova categoria" ou "Editar categorias" em qualquer lista de categorias */
