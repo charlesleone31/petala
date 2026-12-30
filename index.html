@@ -3401,7 +3401,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 16';
+const APPV='28/12 · 17';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3409,7 +3409,7 @@ let onSave=null;
 /* estado */
 let S={};try{S=JSON.parse(localStorage.getItem('tati2027v2'))||{}}catch(e){}
 const LKEY=()=>'tati2027v2'+(window.__uid?':'+window.__uid:'');
-const save=()=>{S._ts=Date.now();try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}if(onSave)onSave()};
+const save=()=>{S._ts=Date.now();try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}try{unRec()}catch(e){}if(onSave)onSave()};
 const g=p=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],S);
 const sv=(p,v)=>{const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]]}o[ks.at(-1)]=v;save()};
 const has=o=>o==null?false:typeof o==='string'?o.trim()!=='':typeof o==='object'?Object.values(o).some(has):!!o;
@@ -3903,7 +3903,7 @@ function merge3(b,l,r,pref,path,conf){b=isO(b)?b:{};l=isO(l)?l:{};r=isO(r)?r:{};
   if(v!==undefined)o[k]=v});return o}
 function mergeWith(rm,pref){const base=getBase(),conf=[];const m=merge3(base||{},S,rm.data||{},base?'l':pref,'',conf);
  if(conf.length)m._conf=[...(m._conf||[]),...conf].slice(-40);m._ts=Date.now();return{m,conf:conf.length}}
-function applyS(nv){const act=document.activeElement,typing=act&&act.dataset&&act.dataset.b;S=nv;try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}applyCfg();if(!typing)render(true);else window.__rrPend=1}
+function applyS(nv){try{unFlush()}catch(e){}const act=document.activeElement,typing=act&&act.dataset&&act.dataset.b;S=nv;try{localStorage.setItem(LKEY(),JSON.stringify(S))}catch(e){}applyCfg();if(!typing)render(true);else window.__rrPend=1}
 async function pull(force){if(!SB||!SESSION)return;const{data,error}=await SB.from('planner').select('data,updated_at').eq('user_id',SESSION.user.id).maybeSingle();
  if(error){syncShow('Sem internet: salvo no aparelho',true);return}
  if(!data){if(has(S))push();return}
@@ -6507,6 +6507,26 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest)return;if(
  const F=fnS(),w=t.dataset.fnin;if(w==='teto'||w==='tetoL'){F[w]=num(t.value)||'';save();render(true);return}if(w==='meta'){F.meta=num(t.value)||'';save();render(true)}else if(w==='ini'){F.ini[fYm()]=t.value===''?null:num(t.value);save();render(true)}else if(w==='cfv'){const ym=fYm();F.cfm[ym]=F.cfm[ym]||{};const o=F.cfm[ym][t.dataset.a]=F.cfm[ym][t.dataset.a]||{};o.v=t.value===''?null:num(t.value);save();render(true)}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.fnnt!=null&&e.key==='Enter'){t.blur()}if(e.key==='Escape'&&fM_)fClose();if(e.key==='Enter'&&fM_&&t.closest&&t.closest('#fnmod')&&t.tagName==='INPUT'&&t.type!=='checkbox'){e.preventDefault();fM_.onSave(fVals())}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.fnnt!=null){const tx=gsO().tx[t.dataset.fnnt];if(tx){tx.nt=t.value.trim();save()}fst.ed='';setTimeout(()=>render(true),0)}});
+
+/* ===== Desfazer e refazer (Ctrl+Z / Command+Z) no app todo =====
+ Guarda só as mudanças feitas neste aparelho. Ao desfazer, cada campo só volta se ainda estiver como este aparelho deixou,
+ então nada que chegou de outro aparelho é apagado. O resultado é salvo e sincronizado como uma edição normal. */
+const UN={ref:null,prev:null,t:0,und:[],red:[],skip:0};
+const unC=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+const unIgn=(k,d)=>k==='ui'||(d===0&&(k==='_ts'||k==='_sv'||k==='_conf'));
+function unDiff(a,b,p,out,d){if(jeq(a,b))return;if(isO(a)&&isO(b)&&!Array.isArray(a)&&!Array.isArray(b)){new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{if(!unIgn(k,d))unDiff(a[k],b[k],[...p,k],out,d+1)});return}out.push({p,b:unC(a),a:unC(b)})}
+const unGet=p=>p.reduce((o,k)=>o==null?undefined:o[k],S);
+function unSet(p,v){let o=S;for(let i=0;i<p.length-1;i++){if(!isO(o[p[i]]))o[p[i]]={};o=o[p[i]]}if(v===undefined)delete o[p.at(-1)];else o[p.at(-1)]=unC(v)}
+function unFlush(){clearTimeout(UN.t);UN.t=0;if(UN.ref!==S||!UN.prev){UN.ref=S;UN.prev=unC(S);return}const ch=[];unDiff(UN.prev,S,[],ch,0);UN.prev=unC(S);if(!ch.length)return;UN.und.push(ch);if(UN.und.length>80)UN.und.shift();UN.red=[]}
+function unRec(){if(UN.skip)return;if(UN.ref!==S||!UN.prev){unFlush();return}clearTimeout(UN.t);UN.t=setTimeout(unFlush,700)}
+function unDo(redo){unFlush();const A=redo?UN.red:UN.und,B=redo?UN.und:UN.red;
+ while(A.length){const ch=A.pop();let n=0;const inv=[];ch.forEach(c=>{if(jeq(unGet(c.p),c.a)){unSet(c.p,c.b);inv.push({p:c.p,b:c.a,a:c.b});n++}});
+  if(!n)continue;B.push(inv);UN.skip=1;try{save()}finally{UN.skip=0}UN.ref=S;UN.prev=unC(S);try{if(document.getElementById('fnmod'))fClose()}catch(e){}render(true);toastMc(redo?'↪️ Refeito':'↩️ Desfeito'+(A.length?'':' · era a última mudança guardada'));return}
+ toastMc(redo?'Nada para refazer':'Nada para desfazer')}
+document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey)return;const k=(e.key||'').toLowerCase();if(k!=='z'&&k!=='y')return;
+ const t=e.target,txt=t&&t.closest&&t.closest('textarea,[contenteditable=""],[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button])');if(txt)return;
+ e.preventDefault();unDo(k==='y'||e.shiftKey)},true);
+setTimeout(()=>{UN.ref=S;UN.prev=unC(S)},0);
 /*FIN:END*/
 function render(keep){setTimeout(()=>{const f=document.querySelector('.fgp');if(f)loadInkImgs(f)},60);setTimeout(()=>{const c=document.getElementById('cplist');if(c&&!c.dataset.ok){c.dataset.ok=1;cpLista()}},60);if(SB&&!SESSION&&location.hash!=='#entrar'){location.replace('#entrar')}
  let r=route();if(!r){location.replace('#'+(S.opened?`dia-${TK}`:'capa'));return}
