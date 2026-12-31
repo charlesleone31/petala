@@ -592,7 +592,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--rule);text-align:right;font-va
 textarea.ln{overflow:hidden}
 .semt{display:flex;gap:10px;align-items:center;margin:26px 0 18px;flex-wrap:wrap}.semt>a{flex:0 0 auto;display:flex;flex-direction:column;padding:10px 18px;border-radius:16px;border:1px solid color-mix(in srgb,var(--pinkd) 16%,light-dark(#fff,#212121));background:light-dark(#fff,#212121);text-decoration:none;color:light-dark(#3d2a35,#e0d1da)}
 .semt>a b{font:600 15px var(--fb)}.semt>a small{font-size:12px;color:#8f7d87}.semt>a.on{background:var(--pinkd);border-color:var(--pinkd);color:light-dark(#fff,#2b1f22)}.semt>a.on small{color:color-mix(in srgb,var(--pinkd) 11%,#fff)}
-.semr{margin-left:auto;display:flex;align-items:center;gap:10px}.semr span{display:flex;flex-direction:column}.semr b{font:600 15px var(--fb)}.semr small{font-size:12px;color:#8f7d87}
+.semr{margin-left:auto;display:flex;align-items:center;gap:10px}.mtyr{justify-content:flex-end;margin:18px 0 14px}.mtold{display:block;font-size:12px;color:var(--mute);margin:10px 0 2px}.semr span{display:flex;flex-direction:column}.semr b{font:600 15px var(--fb)}.semr small{font-size:12px;color:#8f7d87}
 .mareas{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .marea{background:light-dark(#fff,#212121);border:1px solid color-mix(in srgb,var(--pinkd) 16%,light-dark(#fff,#212121));border-radius:20px;padding:14px 16px 10px;border-top:4px solid var(--c)}
 .marea header{display:flex;align-items:center;gap:10px}.marea h3{margin:0;font:400 21px var(--ft);flex:1}.marea header small{font:700 12px var(--fb);color:#8f7d87}
@@ -3401,7 +3401,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 31';
+const APPV='28/12 · 32';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3522,22 +3522,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mtaon],[da
  if(d.mtamv){const i=+d.mtamv,j=i+ +d.d;if(A[j]){[A[i],A[j]]=[A[j],A[i]];save();render(true)}return}
  if(d.mtarst&&confirm('Voltar para as 8 áreas padrão? As metas que você escreveu continuam guardadas.')){delete S.mta;save();render(true)}});
 const mtSt=p=>{const o=g(p)||{};let t=0,d=0;for(const k in o){if(!/^\d+$/.test(k))continue;const r=o[k];if(r&&(r.t||'').trim()){t++;if(r.k)d++}}return{t,d}};
-V.metas=a=>{const[sa,ak]=String(a||'').split('.');const sm=sa==='2'?2:sa==='1'?1:(+TK.slice(5,7)<=6?1:2),q=`mt.${sm}`,AR=areasL();
- const all=AR.map(([k])=>mtSt(`${q}.${k}`)),T=all.reduce((x,o)=>x+o.t,0),D=all.reduce((x,o)=>x+o.d,0);
- const semt=suf=>`<div class="semt" role="tablist">${[1,2].map(x=>`<a role="tab" class="${x===sm?'on':''}" aria-selected="${x===sm}" href="#metas-${x}${suf}"><b>${x}º semestre</b><small>${x===1?'janeiro a junho':'julho a dezembro'}</small></a>`).join('')}`;
+/* Metas do ano (31/12): sem semestres. A lista do ano junta mt.1 (onde entram as novas) e o que já estava em mt.2, sem mover dados. */
+const mtYr=k=>{const a=mtSt(`mt.1.${k}`),b=mtSt(`mt.2.${k}`);return{t:a.t+b.t,d:a.d+b.d}};
+const mtTx=k=>[1,2].flatMap(sm=>Object.keys(g(`mt.${sm}.${k}`)||{}).filter(x=>/^\d+$/.test(x)).sort((x,y)=>x-y).map(x=>(g(`mt.${sm}.${k}.${x}.t`)||'').trim()).filter(Boolean));
+const mtRow=(p,ph)=>`<div class="row${g(`${p}.k`)?' done':''}">${C(`${p}.k`)}${I(`${p}.t`,ph||'','data-rr')}</div>`;
+V.metas=a=>{const ak=String(a||'').split('.')[1],AR=areasL();
+ const all=AR.map(([k])=>mtYr(k)),T=all.reduce((x,o)=>x+o.t,0),D=all.reduce((x,o)=>x+o.d,0);
  const A0=ak&&AR.find(r=>r[0]===ak);
- if(A0){const[k,l,ic,c]=A0,o=mtSt(`${q}.${k}`);
-  return `<div class="pg mtap" style="--c:${c}"><a class="grback" href="#metas-${sm}">‹ Metas</a>
-<header class="mtah"><span class="mtaic">${ic}</span><div><div class="kick">metas ${sm}º semestre</div><h1 class="tt2">${esc(l)}</h1></div><div class="semr">${ring(o.d,o.t||1,c,58)}<span><b>${o.d} de ${o.t}</b><small>concluídas</small></span></div></header>
-${semt('.'+k)}</div>
-<nav class="mtanav">${AR.map(([k2,l2,ic2])=>`<a href="#metas-${sm}.${k2}" class="${k2===k?'on':''}">${ic2} ${esc(l2)}</a>`).join('')}</nav>
-<section class="dc rfc mtal"><div class="dch"><div><h2><span class="rfi">🎯</span>Minhas metas</h2><p>Marque quando conquistar</p></div></div>${[...Array(NR(`${q}.${k}`,4))].map((_,i)=>`<div class="row${g(`${q}.${k}.${i}.k`)?' done':''}">${C(`${q}.${k}.${i}.k`)}${I(`${q}.${k}.${i}.t`,i?'':'Ex.: ler 12 livros','data-rr')}</div>`).join('')}${LB(`${q}.${k}`,4)}</section>
-<div class="dash rfg"><section class="dc rfc rf6"><div class="dch"><div><h2><span class="rfi">💭</span>Por que isso importa</h2></div></div>${A(`${q}.${k}.why`,'O que muda na minha vida…','ln s')}</section><section class="dc rfc rf6"><div class="dch"><div><h2><span class="rfi">🪜</span>Como vou chegar lá</h2></div></div>${A(`${q}.${k}.how`,'Primeiros passos, hábitos, prazos…','ln s')}</section></div>
+ if(A0){const[k,l,ic,c]=A0,o=mtYr(k),q1=`mt.1.${k}`,q2=`mt.2.${k}`,n1=NR(q1,4);
+  const has=p=>!!((g(`${p}.t`)||'').trim()||g(`${p}.k`));
+  const r1=[...Array(n1)].map((_,i)=>`${q1}.${i}`),f1=r1.filter(has),e1=r1.filter(p=>!has(p));
+  const f2=Object.keys(g(q2)||{}).filter(x=>/^\d+$/.test(x)).sort((x,y)=>x-y).map(x=>`${q2}.${x}`).filter(has);
+  const rows=[...f1,...f2].map(p=>mtRow(p)).join('')+e1.map((p,j)=>mtRow(p,!f1.length&&!f2.length&&!j?'Ex.: ler 12 livros':'')).join('');
+  const tx=(f,ph)=>{const w2=(g(`${q2}.${f}`)||'').trim();return A(`${q1}.${f}`,ph,'ln s')+(w2?`<small class="mtold">Escrito antes no 2º semestre:</small>${A(`${q2}.${f}`,'','ln s')}`:'')};
+  return `<div class="pg mtap" style="--c:${c}"><a class="grback" href="#metas">‹ Metas</a>
+<header class="mtah"><span class="mtaic">${ic}</span><div><div class="kick">metas de ${Y}</div><h1 class="tt2">${esc(l)}</h1></div><div class="semr">${ring(o.d,o.t||1,c,58)}<span><b>${o.d} de ${o.t}</b><small>concluídas</small></span></div></header>
+<nav class="mtanav">${AR.map(([k2,l2,ic2])=>`<a href="#metas-1.${k2}" class="${k2===k?'on':''}">${ic2} ${esc(l2)}</a>`).join('')}</nav>
+<section class="dc rfc mtal"><div class="dch"><div><h2><span class="rfi">🎯</span>Minhas metas do ano</h2><p>Marque quando conquistar</p></div></div>${rows}${LB(q1,4)}</section>
+<div class="dash rfg"><section class="dc rfc rf6"><div class="dch"><div><h2><span class="rfi">💭</span>Por que isso importa</h2></div></div>${tx('why','O que muda na minha vida…')}</section><section class="dc rfc rf6"><div class="dch"><div><h2><span class="rfi">🪜</span>Como vou chegar lá</h2></div></div>${tx('how','Primeiros passos, hábitos, prazos…')}</section></div>
 <p class="note">Quer planejar uma meta com etapas e prazos? <a href="#meta-1">Abrir o planejamento detalhado</a>.</p></div>`}
- return `<div class="pg">${H('Metas','2027')}${ST(anoT,'#metas')}
+ return `<div class="pg">${H('Metas',String(Y))}${ST(anoT,'#metas')}
 ${SEC('Meu ano será focado em:')}${A('ano.foco','','ln s')}
-${semt('')}<div class="semr">${ring(D,T||1,'var(--pinkd)',58)}<span><b>${D} de ${T}</b><small>metas concluídas</small></span></div></div>
-<div class="mtabar"><button class="mtalk" data-mtaon="1">✏️ Editar áreas</button></div>${window.__mte?mtaPanel():''}<div class="mtiles">${AR.map(([k,l,ic,c],j)=>{const o=all[j],pv=Object.keys(g(`${q}.${k}`)||{}).filter(x=>/^\d+$/.test(x)).map(x=>(g(`${q}.${k}.${x}.t`)||'').trim()).filter(Boolean);return `<a class="mtile" href="#metas-${sm}.${k}" style="--c:${c}"><span class="mai">${ic}</span><b>${esc(l)}</b><small>${o.t?`${o.d} de ${o.t} concluída${o.t===1?'':'s'}`:'Toque para escrever'}</small><div class="mabar"><i style="width:${o.t?o.d/o.t*100:0}%"></i></div>${pv.length?`<em>${esc(pv[0])}${pv.length>1?` · +${pv.length-1}`:''}</em>`:''}<span class="mtgo">›</span></a>`}).join('')}</div>
+<div class="semr mtyr">${ring(D,T||1,'var(--pinkd)',58)}<span><b>${D} de ${T}</b><small>metas do ano concluídas</small></span></div>
+<div class="mtabar"><button class="mtalk" data-mtaon="1">✏️ Editar áreas</button></div>${window.__mte?mtaPanel():''}<div class="mtiles">${AR.map(([k,l,ic,c],j)=>{const o=all[j],pv=mtTx(k);return `<a class="mtile" href="#metas-1.${k}" style="--c:${c}"><span class="mai">${ic}</span><b>${esc(l)}</b><small>${o.t?`${o.d} de ${o.t} concluída${o.t===1?'':'s'}`:'Toque para escrever'}</small><div class="mabar"><i style="width:${o.t?o.d/o.t*100:0}%"></i></div>${pv.length?`<em>${esc(pv[0])}${pv.length>1?` · +${pv.length-1}`:''}</em>`:''}<span class="mtgo">›</span></a>`}).join('')}</div>
 <p class="note">Quer planejar uma meta com etapas e prazos? <a href="#meta-1">Abrir o planejamento detalhado</a>.</p></div>`};
 V.meta=a=>{const n=Math.min(6,Math.max(1,+a||1)),p=`metas.${n}`;return `<div class="pg">${H('Metas',`meta #${n}`)}${ST([1,2,3,4,5,6].map(i=>[String(i),`#meta-${i}`]),`#meta-${n}`)}
 <div class="cols eq"><div>${SEC('Motivação')}${A(p+'.mot','','ln s')}${SEC(`Meta #${n}`)}${I(p+'.t','Minha meta')}
@@ -4333,7 +4340,7 @@ const anoResumo=()=>{const H={};for(let m=0;m<12;m++){const nd=mdays(m);for(let 
  <div class="yhs">${hs.map((h,j)=>`<div class="yhr" style="--c:${SPN[j%8]}"><div class="yhn"><b>${esc(h.n)}</b><small>${h.d.size} dia${h.d.size===1?'':'s'}${h.b>1?` · sequência de ${h.b}`:''}</small></div><div class="yhb">${h.mm.map((v,m)=>`<a href="#habitos-${m}" title="${MES[m]}: ${v} dia${v===1?'':'s'}"><i style="height:${v?Math.max(8,v/mx*100):0}%"></i><span>${MS[m][0]}</span></a>`).join('')}</div><div class="yht">${h.d.size}</div></div>`).join('')}</div>`
   :`<p class="empty">Escreva seus hábitos em <a href="#habitos-${+TK.slice(5,7)-1}">Hábitos</a> e o resumo do ano aparece aqui.</p>`;
  const done=[];let T=0;[1,2].forEach(sm=>areasL().forEach(([k,l,ic,c])=>{const o=g(`mt.${sm}.${k}`)||{};for(const i in o){const r=o[i];if(!r||!(r.t||'').trim())continue;T++;if(r.k)done.push({t:r.t.trim(),l,ic,c,sm})}}));
- const metas=`<div class="ymh2"><h2>Metas concluídas</h2><div class="semr">${ring(done.length,T||1,'var(--pinkd)',58)}<span><b>${done.length} de ${T}</b><small>metas do ano</small></span></div></div>${done.length?`<ul class="ymd">${done.map(d=>`<li style="--c:${d.c}"><span class="mai">${d.ic}</span><span><b>${esc(d.t)}</b><small>${d.l} · ${d.sm}º semestre</small></span><i>✓</i></li>`).join('')}</ul>`:`<p class="empty">Quando você concluir uma meta em <a href="#metas">Metas</a>, ela aparece aqui.</p>`}`;
+ const metas=`<div class="ymh2"><h2>Metas concluídas</h2><div class="semr">${ring(done.length,T||1,'var(--pinkd)',58)}<span><b>${done.length} de ${T}</b><small>metas do ano</small></span></div></div>${done.length?`<ul class="ymd">${done.map(d=>`<li style="--c:${d.c}"><span class="mai">${d.ic}</span><span><b>${esc(d.t)}</b><small>${d.l}</small></span><i>✓</i></li>`).join('')}</ul>`:`<p class="empty">Quando você concluir uma meta em <a href="#metas">Metas</a>, ela aparece aqui.</p>`}`;
  return `<div class="dash yres"><section class="dc" style="grid-column:span 7"><div class="ymh2"><h2>Meu ano em hábitos</h2><div class="yk"><b>${dias}</b><small>dias com hábito<br>${tot} marcações</small></div></div>${habs}</section><section class="dc" style="grid-column:span 5">${metas}</section></div>`};
 /* calendário do ano: tocar nas etiquetas e ver a lista do ano (31/12) */
 const ylHtml=w=>{const WD=['dom','seg','ter','qua','qui','sex','sáb'],items=[];
@@ -4342,7 +4349,7 @@ const ylHtml=w=>{const WD=['dom','seg','ter','qua','qui','sex','sáb'],items=[];
   let h='',cm=-1;items.forEach(([d,k,t,tu])=>{if(d.getMonth()!==cm){cm=d.getMonth();h+=`<h3 class="ylm"><a href="#mes-${cm}">${MES[cm]}</a></h3>`}h+=`<a class="yli${k<TK?' past':''}${k===TK?' hoje':''}" href="#dia-${k}"><span class="yld"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></span><span class="ylt">${tu?`<i style="background:${tu[3]}" title="${tu[1]}"></i>`:''}<span>${t}</span></span><span class="ylgo">›</span></a>`});return h}
  [1,2].forEach(sm=>areasL().forEach(([k,l,ic])=>{const o=g(`mt.${sm}.${k}`)||{};for(const i in o){if(!/^\d+$/.test(i))continue;const r=o[i];if(r&&(r.t||'').trim())items.push({sm,k,l,ic,t:r.t.trim(),ok:!!r.k})}}));
  if(!items.length)return `<p class="empty">Nenhuma meta ainda. <a href="#metas-1">Criar minhas metas</a></p>`;
- const sec=(ttl,L)=>L.length?`<h3 class="ylm">${ttl} · ${L.length}</h3>`+L.map(x=>`<a class="yli${x.ok?' ok':''}" href="#metas-${x.sm}.${x.k}"><span class="yld"><b>${x.ic}</b><small>${x.sm}º sem.</small></span><span class="ylt"><span>${esc(x.t)}<small>${esc(x.l)}</small></span></span><span class="ylgo">${x.ok?'✓':'›'}</span></a>`).join(''):'';
+ const sec=(ttl,L)=>L.length?`<h3 class="ylm">${ttl} · ${L.length}</h3>`+L.map(x=>`<a class="yli${x.ok?' ok':''}" href="#metas-${x.sm}.${x.k}"><span class="yld"><b>${x.ic}</b></span><span class="ylt"><span>${esc(x.t)}<small>${esc(x.l)}</small></span></span><span class="ylgo">${x.ok?'✓':'›'}</span></a>`).join(''):'';
  return sec('Faltam',items.filter(x=>!x.ok))+sec('Feitas',items.filter(x=>x.ok))+`<p class="empty" style="margin-top:10px"><a href="#metas-1">Abrir Metas</a></p>`};
 const ylBox=()=>{const w=window.__yl;if(!w)return '';const T={ev:'🗓️ Compromissos do ano',fe:'🎉 Feriados e datas do ano',mt:'🎯 Metas do ano'}[w];
  return `<section class="dc ylbox"><div class="ylh"><h2>${T}</h2><button type="button" class="pill sm" data-yl="${w}">Fechar</button></div><div class="yll">${ylHtml(w)}</div></section>`};
@@ -5426,7 +5433,7 @@ function plAnswer(q){const Q=nrm(q),has=(...w)=>w.some(x=>Q.includes(x));
  // hábitos
  if(has('habito')){const d=P(TK),m=d.getMonth(),dn=d.getDate(),hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n&&hbOn(m,h.i,dn));if(!hb.length)return 'Nenhum hábito planejado para hoje.';const f=hb.filter(h=>g(`hab.${m}.c.${h.i}.${dn}`)),nf=hb.filter(h=>!g(`hab.${m}.c.${h.i}.${dn}`));return `**Hábitos de hoje**: ${f.length} de ${hb.length}\n- Feitos: ${f.map(h=>h.n).join(', ')||'nenhum ainda'}\n- Faltam: ${nf.map(h=>h.n).join(', ')||'nenhum 🎉'}`}
  // metas
- if(has('meta')){const L=[];let T=0,D=0;[1,2].forEach(sm=>areasL().forEach(([k,l])=>{const o=g(`mt.${sm}.${k}`)||{};for(const i in o){const r=o[i];if(!r||!(r.t||'').trim())continue;T++;if(r.k)D++;else L.push(`- ${l}: ${r.t.trim()} (${sm}º sem.)`)}}));return T?`**Metas**: ${D} de ${T} concluídas.\n${L.length?'Faltam:\n'+L.slice(0,12).join('\n'):'Todas concluídas! 🎉'}`:'Você ainda não escreveu metas.'}
+ if(has('meta')){const L=[];let T=0,D=0;[1,2].forEach(sm=>areasL().forEach(([k,l])=>{const o=g(`mt.${sm}.${k}`)||{};for(const i in o){const r=o[i];if(!r||!(r.t||'').trim())continue;T++;if(r.k)D++;else L.push(`- ${l}: ${r.t.trim()}`)}}));return T?`**Metas**: ${D} de ${T} concluídas.\n${L.length?'Faltam:\n'+L.slice(0,12).join('\n'):'Todas concluídas! 🎉'}`:'Você ainda não escreveu metas.'}
  // viagens
  if(has('viagem','viajar','viagens')){const it=Object.values(vjO().it||{}).filter(v=>v&&v.d);if(!it.length)return 'Nenhuma viagem cadastrada ainda.';const nx=it.filter(v=>v.ida&&v.ida>=TK).sort((a,b)=>a.ida.localeCompare(b.ida))[0],fui=it.filter(v=>+v.st===2);return `**Viagens**\n- Próxima: ${nx?`${nx.d} em ${plFmtD(nx.ida)}`:'nenhuma com data'}\n- Já fui: ${fui.length}${fui.length?' ('+fui.slice(0,6).map(v=>v.d).join(', ')+')':''}\n- Quero ir: ${it.filter(v=>!+v.st).length}`}
  if(has('desejo','sonho')){const it=Object.values(lvO().it||{}).filter(v=>v&&v.t);if(!it.length)return 'Sua lista de Desejos da vida está vazia.';const ok=it.filter(v=>v.ok);return `**Desejos da vida**: ${ok.length} vividos de ${it.length}.\n${it.filter(v=>!v.ok).slice(0,8).map(v=>'- '+v.t).join('\n')}`}
