@@ -3401,7 +3401,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 25';
+const APPV='28/12 · 26';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -6266,7 +6266,7 @@ V.indice=()=>{const k=TK,d=P(k),x=S.d?.[k]||{},nome=((g('dono')||'').trim().spli
  const hmF=h=>{const t=Math.round(h*60),mm=t%60;return Math.floor(t/60)+'h'+(mm?String(mm).padStart(2,'0'):'')};
  const agua=+x.agua||0,sono=OSL?OSL.h:(+x.sono||0),wins=done+prd+(agua>=AGM()?1:0),xp=xpCalc(),lvl=1+Math.floor(xp/30);
  const hr=new Date().getHours(),greet=hr>=5&&hr<12?'Bom dia':hr>=12&&hr<18?'Boa tarde':'Boa noite';
- const sem=[...Array(7)].map((_,i)=>{const dd=add(OSL?P(OSL.an):d,i-6),kk=K(dd),oh=S.oura&&S.oura.d&&S.oura.d[kk]&&S.oura.d[kk].h;return{l:WDS[dd.getDay()][0],v:oh!=null&&oh!==undefined?Math.round(oh*10)/10:(+g(`d.${kk}.sono`)||0)}});
+ const sem=[...Array(7)].map((_,i)=>{const dd=add(monday(OSL?P(OSL.an):d),i),kk=K(dd),oh=S.oura&&S.oura.d&&S.oura.d[kk]&&S.oura.d[kk].h;return{l:WDS[dd.getDay()][0],v:oh!=null&&oh!==undefined?Math.round(oh*10)/10:(+g(`d.${kk}.sono`)||0)}});
  const books=[...Array(60)].map((_,i)=>({i,t:(g(`biblioteca.${i}.t`)||'').trim(),st:+g(`biblioteca.${i}.st`)||0})).filter(b=>b.t),lidos=books.filter(b=>b.st===3).length,lendo=books.find(b=>b.st===2);
  const metas=[1,2,3,4,5,6].map(n=>({n,t:(g(`metas.${n}.t`)||'').trim(),p:+g(`metas.${n}.p`)||0})).filter(a=>a.t).slice(0,4);
  const hm=+x.humor||0;
@@ -6281,7 +6281,7 @@ V.indice=()=>{const k=TK,d=P(k),x=S.d?.[k]||{},nome=((g('dono')||'').trim().spli
 <section class="dc rit"><div class="dch"><div><h2>Hábitos de hoje</h2><p>Cada hábito feito vira uma pérola no seu colar</p></div>${ring(done,hb.length,'var(--pinkd)',46,`${done}/${hb.length}`)}</div>
 ${hb.length?hb.map((h,j)=>`<div class="rt${h.on?' on':''}" style="--c:${SPN[j%8]}"><span class="ri">${h.on?'🌸':'🌱'}</span><div class="rx"><b>${esc(h.n)}</b><small>${h.s?`${h.s} dia${h.s>1?'s':''} seguido${h.s>1?'s':''}`:'comece hoje'}</small></div><button class="rc" data-c="hab.${m}.c.${h.i}.${dn}" data-rrc aria-pressed="${h.on}" aria-label="Feito">✓</button></div>`).join(''):`<p class="empty">Escreva seus hábitos do mês e eles aparecem aqui para marcar.</p>`}
 <a class="dbtn" href="#habitos-${m}">♡ Hábitos do mês</a></section>
-<section class="dc hid"><h2>Hidratação</h2><div class="big">${agua}<small> / ${AGM()} copos</small></div><p>${Math.round(Math.min(agua,AGM())/AGM()*100)}% da sua meta</p>${glass(agua)}<div class="hyb"><button data-agua="-1" aria-label="Menos um copo">−</button><button data-agua="1" class="pour">💧 Beber</button></div><div class="agwk">${[...Array(7)].map((_,i)=>{const dd=add(d,i-6),v=+g(`d.${K(dd)}.agua`)||0;return `<span title="${v} copos"><i style="height:${Math.min(100,v/AGM()*100)}%"${v>=AGM()?' class="ok"':''}></i><em>${WDS[dd.getDay()][0]}</em></span>`}).join('')}</div><a class="dbtn" href="#agua" title="Ver histórico" aria-label="Ver histórico">📊</a></section>
+<section class="dc hid"><h2>Hidratação</h2><div class="big">${agua}<small> / ${AGM()} copos</small></div><p>${Math.round(Math.min(agua,AGM())/AGM()*100)}% da sua meta</p>${glass(agua)}<div class="hyb"><button data-agua="-1" aria-label="Menos um copo">−</button><button data-agua="1" class="pour">💧 Beber</button></div><div class="agwk">${[...Array(7)].map((_,i)=>{const dd=add(monday(d),i),v=+g(`d.${K(dd)}.agua`)||0;return `<span title="${v} copos"><i style="height:${Math.min(100,v/AGM()*100)}%"${v>=AGM()?' class="ok"':''}></i><em>${WDS[dd.getDay()][0]}</em></span>`}).join('')}</div><a class="dbtn" href="#agua" title="Ver histórico" aria-label="Ver histórico">📊</a></section>
 <section class="dc slp"><h2>Sono</h2><div class="gw">${gauge(sono)}<div class="gv">${(()=>{const t=Math.round(sono*60),mm=t%60;return Math.floor(t/60)+'<small>h</small>'+(mm?String(mm).padStart(2,'0'):'')})()}</div></div>${OSL?`<p class="mn oursrc">💍 Do anel · noite de ${OSL.an.slice(8)}/${OSL.an.slice(5,7)}</p>`:`<input type="range" min="0" max="12" step=".5" value="${sono}" data-b="d.${k}.sono" data-rr aria-label="Horas de sono">`}
 <div class="wk">${sem.map(s=>`<span><i style="height:${Math.min(100,s.v/9*100)}%"></i><em>${s.l}</em></span>`).join('')}</div><p class="mn">Meta: 8h${sono&&sono<8?` · faltaram ${hmF(8-sono)}`:''}</p></section>
 ${ouCard()}
@@ -6412,7 +6412,7 @@ function fVenc(ym){const out=[],F=fnS(),hoje=ym===fNow()?+TK.slice(8,10):ym<fNow
  fCards().forEach(([k,c])=>{const D=fDe(c,ym),tot=fTxM(ym).filter(([id,t])=>t.ct===k&&fPes(id,t)).reduce((a,[,t])=>a+t.v,0);if(tot>0&&D.v)out.push({d:D.v,n:'Fatura '+c.n,v:tot,o:'cartão',pago:!!((F.cfm[ym]||{})['fat_'+k]||{}).p,id:'fat_'+k,atr:D.v<hoje})});
  fV(F.dv).filter(([,d])=>+d.saldo>0&&+d.dia).forEach(([id,d])=>out.push({d:+d.dia,n:d.n,v:+d.parc||0,o:'parcela',pago:!!((F.cfm[ym]||{})['dv_'+id]||{}).p,id:'dv_'+id,atr:+d.dia<hoje}));
  return out.sort((a,b)=>a.d-b.d)}
-function fSemRows(ym,t){const meta=+fnS().meta||0,n=fDays(ym),W=[[1,7],[8,14],[15,21],[22,28],[29,n]].filter(w=>w[0]<=n),hoje=ym===fNow()?+TK.slice(8,10):ym<fNow()?n+1:0;
+function fSemRows(ym,t){const meta=+fnS().meta||0,n=fDays(ym),W=(()=>{const y=+ym.slice(0,4),mo=+ym.slice(5)-1,o=[];let a=1;for(let d=2;d<=n+1;d++){if(d>n||new Date(y,mo,d).getDay()===1){o.push([a,d-1]);a=d}}return o})(),hoje=ym===fNow()?+TK.slice(8,10):ym<fNow()?n+1:0;
  const gw=W.map(()=>0);fIX().L.forEach(([id,tx])=>{if(!tx.d||tx.d.slice(0,7)!==ym||!fPes(id,tx))return;const p=fPc(tx);if(p&&p[0]>1)return;const d=+tx.d.slice(8,10),i=W.findIndex(w=>d>=w[0]&&d<=w[1]);if(i>=0)gw[i]+=tx.v});
  const livre=Math.max(0,meta-t.fix-t.par);let ant=0,fz=null;const rows=W.map((w,i)=>{const len=w[1]-w[0]+1,g=gw[i],fut=hoje<w[0],at=hoje>=w[0]&&hoje<=w[1];if((at||fut)&&!fz)fz=[Math.max(0,livre-ant),n-w[0]+1];const L=fz?fz[0]*len/fz[1]:Math.max(0,(livre-ant)*len/(n-w[0]+1));if(!fut&&!at)ant+=g;return{w,L,g,fut,at}});
  return{rows,hoje,n,meta,livre}}
