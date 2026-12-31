@@ -3401,7 +3401,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 26';
+const APPV='28/12 · 27';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3632,7 +3632,7 @@ ${dvVerseBan(k)}${lookBan(k)}${f?`<div class="dtban">${f.split(' · ').map(x=>`<
 ${SEC('Agenda do dia')}${turnos(p)}
 </div><div>${SEC('Lista de tarefas')}${list(p+'.t',8)}
 ${SEC('Check-in de hábitos',`<a href="#habitos-${m}">${hb.length?`${hd} de ${hb.length}`:'Hábitos'}</a>`)}
-${hb.length?hb.map((h,j)=>`<div class="rt${h.on?' on':''}" style="--c:${SPN[j%8]}"><span class="ri">${h.on?'🌸':'🌱'}</span><div class="rx"><b>${esc(h.n)}</b><small>${h.s?`${h.s} dia${h.s>1?'s':''} seguido${h.s>1?'s':''}`:'ainda não hoje'}</small></div><button class="rc" data-c="hab.${m}.c.${h.i}.${dn}" data-rrc aria-pressed="${h.on}" aria-label="Feito">✓</button></div>`).join(''):`<p class="note">Escreva seus hábitos em <a href="#habitos-${m}">Hábitos de ${MES[m].toLowerCase()}</a> e eles aparecem aqui todos os dias.</p>`}
+${hb.length?hb.map((h,j)=>`<div class="rt${h.on?' on':''}" style="--c:${SPN[j%8]}"><span class="ri">${h.on?'🌸':'🌱'}</span><div class="rx"><b>${esc(h.n)}</b><small>${hbSub(m,h.i,dn,h.on,k===TK)||(k===TK?'ainda não hoje':'ainda não')}</small></div><button class="rc" data-c="hab.${m}.c.${h.i}.${dn}" data-rrc aria-pressed="${h.on}" aria-label="Feito">✓</button></div>`).join(''):`<p class="note">Escreva seus hábitos em <a href="#habitos-${m}">Hábitos de ${MES[m].toLowerCase()}</a> e eles aparecem aqui todos os dias.</p>`}
 ${SEC('Sou grata hoje por...')}${A(p+'.grata','','ln s')}
 </div></div>
 <div class="nav">${inY(pv)?`<a class="pill" href="#dia-${K(pv)}">‹ ${pv.getDate()} ${MS[pv.getMonth()]}</a>`:'<span></span>'}${inY(nx)?`<a class="pill" href="#dia-${K(nx)}">${nx.getDate()} ${MS[nx.getMonth()]} ›</a>`:'<span></span>'}</div></div>`};
@@ -3680,6 +3680,10 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.matches||!t.
  try{const u=await hbSq(t.files[0]),k='hb'+grId();await iput(k,u);S.hbph=S.hbph||{};S.hbph[n]=k;save();render(true)}catch(err){alert('Não consegui abrir essa foto.')}t.value=''});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hbphrm]');if(!b)return;e.preventDefault();const[m,i]=b.dataset.hbphrm.split('|').map(Number),n=hbNm(g(`hab.${m}.n.${i}`));if(S.hbph&&n){delete S.hbph[n];save();render(true)}});
 document.addEventListener('change',e=>{const t=e.target,mm=t&&t.dataset&&(t.dataset.b||'').match(/^hab\.(\d+)\.n\.(\d+)$/);if(!mm||!S.hbph)return;const o=hbNm(t.dataset.hbold||''),n=hbNm(t.value);if(o&&n&&o!==n&&S.hbph[o]&&!S.hbph[n]){S.hbph[n]=S.hbph[o];delete S.hbph[o]}},true);
+const hbSub=(m,i,dn,on,hj)=>{const N=hbX(m,i);
+ if(N){const w=hbWk(m,i,dn),st=hbWSt(m,i,dn);return w>=N?`meta da semana cumprida ✓ ${w} de ${N}${st>1?` · 🔥 ${st} semanas seguidas`:''}`:`${on?'feito ✓ ':''}${w} de ${N} na semana`}
+ const s=hbSt(m,i,dn);if(on)return s>1?`feito ✓ ${s} dias seguidos`:`feito ${hj?'hoje ':''}✓`;
+ return s?`${s} dia${s>1?'s':''} seguido${s>1?'s':''} · falta ${hj?'hoje':'este dia'}`:''};
 /* hábitos valem do mês em que foram criados em diante */
 const hbNm=x=>String(x||'').trim().toLowerCase();
 const hbFind=(m,nm)=>{const N=HN(m);for(let i=0;i<N;i++)if(hbNm(g(`hab.${m}.n.${i}`))===nm)return i;return -1};
@@ -6279,7 +6283,7 @@ V.indice=()=>{const k=TK,d=P(k),x=S.d?.[k]||{},nome=((g('dono')||'').trim().spli
 <div class="dash">
 <section class="dc dcv" style="padding:0;background:none;border:0;box-shadow:none">${dvVerseBan(k)}</section>
 <section class="dc rit"><div class="dch"><div><h2>Hábitos de hoje</h2><p>Cada hábito feito vira uma pérola no seu colar</p></div>${ring(done,hb.length,'var(--pinkd)',46,`${done}/${hb.length}`)}</div>
-${hb.length?hb.map((h,j)=>`<div class="rt${h.on?' on':''}" style="--c:${SPN[j%8]}"><span class="ri">${h.on?'🌸':'🌱'}</span><div class="rx"><b>${esc(h.n)}</b><small>${h.s?`${h.s} dia${h.s>1?'s':''} seguido${h.s>1?'s':''}`:'comece hoje'}</small></div><button class="rc" data-c="hab.${m}.c.${h.i}.${dn}" data-rrc aria-pressed="${h.on}" aria-label="Feito">✓</button></div>`).join(''):`<p class="empty">Escreva seus hábitos do mês e eles aparecem aqui para marcar.</p>`}
+${hb.length?hb.map((h,j)=>`<div class="rt${h.on?' on':''}" style="--c:${SPN[j%8]}"><span class="ri">${h.on?'🌸':'🌱'}</span><div class="rx"><b>${esc(h.n)}</b><small>${hbSub(m,h.i,dn,h.on,1)||'comece hoje'}</small></div><button class="rc" data-c="hab.${m}.c.${h.i}.${dn}" data-rrc aria-pressed="${h.on}" aria-label="Feito">✓</button></div>`).join(''):`<p class="empty">Escreva seus hábitos do mês e eles aparecem aqui para marcar.</p>`}
 <a class="dbtn" href="#habitos-${m}">♡ Hábitos do mês</a></section>
 <section class="dc hid"><h2>Hidratação</h2><div class="big">${agua}<small> / ${AGM()} copos</small></div><p>${Math.round(Math.min(agua,AGM())/AGM()*100)}% da sua meta</p>${glass(agua)}<div class="hyb"><button data-agua="-1" aria-label="Menos um copo">−</button><button data-agua="1" class="pour">💧 Beber</button></div><div class="agwk">${[...Array(7)].map((_,i)=>{const dd=add(monday(d),i),v=+g(`d.${K(dd)}.agua`)||0;return `<span title="${v} copos"><i style="height:${Math.min(100,v/AGM()*100)}%"${v>=AGM()?' class="ok"':''}></i><em>${WDS[dd.getDay()][0]}</em></span>`}).join('')}</div><a class="dbtn" href="#agua" title="Ver histórico" aria-label="Ver histórico">📊</a></section>
 <section class="dc slp"><h2>Sono</h2><div class="gw">${gauge(sono)}<div class="gv">${(()=>{const t=Math.round(sono*60),mm=t%60;return Math.floor(t/60)+'<small>h</small>'+(mm?String(mm).padStart(2,'0'):'')})()}</div></div>${OSL?`<p class="mn oursrc">💍 Do anel · noite de ${OSL.an.slice(8)}/${OSL.an.slice(5,7)}</p>`:`<input type="range" min="0" max="12" step=".5" value="${sono}" data-b="d.${k}.sono" data-rr aria-label="Horas de sono">`}
