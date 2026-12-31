@@ -951,7 +951,7 @@ html[data-bl="tema"] :is(.mtile,.hbc):nth-child(3n+1),html[data-bl="tema"] :is(.
 .hbn{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 30%,light-dark(#fff,#221d1e));font:600 13px var(--fb)}
 .hbx{border:0;background:none;color:var(--mute);cursor:pointer;font-size:14px;padding:6px;border-radius:50%}.hbx:hover{background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--ink)}
 .hbm{display:flex;align-items:center;gap:10px}.hbm .mabar{flex:1;margin:0}.hbm .mabar i{background:var(--c)}.hbm small{font-size:12.5px;color:var(--mute);white-space:nowrap}.hbm b{color:var(--ink)}
-.hbc .hcal button[aria-pressed=true]{background:var(--c)!important;border-color:var(--c)!important;color:#fff}.hbc .hcal button.hoje{outline:2px solid var(--c);outline-offset:1px}
+.hbc .hcal button[aria-pressed=true]{background:var(--c)!important;border-color:var(--c)!important;color:#fff}.hbc .hcal button.hoje{outline:2px solid var(--c);outline-offset:1px}.hcal button.off:not([aria-pressed=true]){opacity:.35;border-style:dashed}.hbw{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.hbw button,.hbwd button{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 11px;font:600 12.5px var(--fb);cursor:pointer}.hbw button[aria-pressed=true],.hbwd button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}.hbwd{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 8px}.hbwd button{padding:6px 9px;min-width:42px}
 .hbadd{align-items:flex-start;justify-content:center;border:1.5px dashed var(--rule);background:none;cursor:pointer;font:inherit;color:var(--ink);text-align:left;min-height:120px}.hbadd span{font-size:22px}.hbadd b{font:500 18px var(--ft)}.hbadd small{color:var(--mute)}
 @media(max-width:700px){.hbg{grid-template-columns:1fr}}
 .agwk{display:flex;gap:5px;align-items:flex-end;height:46px;margin:10px 0 6px}.agwk span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%}.agwk i{display:block;width:100%;margin-top:auto;border-radius:4px 4px 2px 2px;background:#9cc6e8;min-height:2px}.agwk i.ok{background:#3d8fd1}.agwk em{font-size:10px;font-style:normal;color:var(--mute)}
@@ -3401,7 +3401,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 17';
+const APPV='28/12 · 18';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3580,7 +3580,7 @@ V.mvb=a=>{const m=+a,n=inkGet('p:mvb-'+m).it.length;return `<div class="pg">${H(
 <div class="vboard vbm">${n?'':`<div class="vbe"><b>Seu mural de ${MES[m].toLowerCase()} está em branco</b><span>Toque em "Montar meu mural" e depois em Foto, Texto ou num adesivo.</span></div>`}</div>${mnav('mvb',m)}</div>`};
 const RFSKY=[['#3b4a7a','#8fa6d8'],['#5a4a8a','#c6a6dc'],['#4f7f7a','#b8dccb'],['#7a6aa6','#f0c6d6'],['#6a8f5a','#e6dca0'],['#c07a5a','#f6d2a2'],['#4f7fb0','#a8d0f0'],['#d08a5a','#f6dcb0'],['#8a6a4a','#e6c6a0'],['#a05a6a','#f0c0b0'],['#5a4a6a','#c0a6c6'],['#2a3a6a','#c6b0dc']];
 V.reflexao=a=>{const m=+a,p=`refl.${m}`,nd=mdays(m),[c1,c2]=RFSKY[m],cur=+TK.slice(5,7)-1,lim=m===cur?+TK.slice(8,10):m<cur?nd:0;
- const hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n).map(h=>{let c=0;for(let d=1;d<=nd;d++)if(g(`hab.${m}.c.${h.i}.${d}`))c++;return{...h,c,p:lim?Math.round(c/lim*100):0}});
+ const hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n).map(h=>{let c=0;for(let d=1;d<=nd;d++)if(g(`hab.${m}.c.${h.i}.${d}`))c++;const pl=hbPl(m,h.i,lim);return{...h,c,p:pl?Math.min(100,Math.round(hbDone(m,h.i,lim)/pl*100)):0}});
  const hp=hb.length?Math.round(hb.reduce((t,h)=>t+h.p,0)/hb.length):0;
  const ym=`${Y}-${String(m+1).padStart(2,'0')}`,dr=Object.keys(S.dr||{}).filter(k=>k.startsWith(ym)&&(S.dr[k].tx||'').trim()).length;
  const AR=[['Geral','✨'],['Produtividade','📈'],['Finanças','💰'],['Saúde física','🏃‍♀️'],['Saúde mental','🧠'],['Relacionamentos','💞']],ci=AR.map((_,i)=>+g(`${p}.ci.${i}`)||0),cf=ci.filter(Boolean),avg=cf.length?(cf.reduce((a,b)=>a+b,0)/cf.length):0;
@@ -3625,7 +3625,7 @@ ${card('rfgr','🌱','Hábitos da semana',pos?`${tot} de ${pos} feitos`:'',rows.
 </div></div>
 <div class="nav">${n>1?`<a class="pill" href="#semana-${n-1}">‹ Semana ${n-1}</a>`:'<span></span>'}${n<53?`<a class="pill" href="#semana-${n+1}">Semana ${n+1} ›</a>`:'<span></span>'}</div></div>`};
 V.dia=a=>{const d=P(a),k=a,m=d.getMonth(),dn=d.getDate(),p=`d.${k}`,f=FER(k),pv=add(d,-1),nx=add(d,1);
- const hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n).map(h=>{let s=0;for(let j=dn;j>=1&&g(`hab.${m}.c.${h.i}.${j}`);j--)s++;return{...h,on:!!g(`hab.${m}.c.${h.i}.${dn}`),s}}),hd=hb.filter(h=>h.on).length;
+ const hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n&&(hbOn(m,h.i,dn)||g(`hab.${m}.c.${h.i}.${dn}`))).map(h=>({...h,on:!!g(`hab.${m}.c.${h.i}.${dn}`),s:hbSt(m,h.i,dn)})),hd=hb.filter(h=>h.on).length;
  return `<div class="pg">${H(`${dn} de ${MES[m].toLowerCase()}`,WDL[d.getDay()],'2027')}
 <div class="acts"><a class="pill sm" href="#diario-${k}">Meu diário</a></div>
 ${dvVerseBan(k)}${lookBan(k)}${f?`<div class="dtban">${f.split(' · ').map(x=>`<span>✿ ${esc(x)}</span>`).join('')}</div>`:''}<div class="cols"><div>${SEC('Prioridades')}${prio(p+'.p')}
@@ -3638,18 +3638,40 @@ ${SEC('Sou grata hoje por...')}${A(p+'.grata','','ln s')}
 <div class="nav">${inY(pv)?`<a class="pill" href="#dia-${K(pv)}">‹ ${pv.getDate()} ${MS[pv.getMonth()]}</a>`:'<span></span>'}${inY(nx)?`<a class="pill" href="#dia-${K(nx)}">${nx.getDate()} ${MS[nx.getMonth()]} ›</a>`:'<span></span>'}</div></div>`};
 const HBC=['#e6a6b8','#7fa9c9','#e9c27a','#8fc3b0','#b9a6e0','#e3a58c','#a3b86c','#c79bc9'];
 V.habitos=a=>{const m=+a,p=`hab.${m}`,n=new Date(Y,m+1,0).getDate(),off=(new Date(Y,m,1).getDay()+6)%7,N=HN(m),tm=+TK.slice(5,7)-1,lim=m===tm?+TK.slice(8,10):m<tm?n:0;
- const L=[...Array(N)].map((_,i)=>{const nm=(g(`${p}.n.${i}`)||'').trim(),o=g(`${p}.c.${i}`)||{},c=Object.values(o).filter(Boolean).length;let st=0,best=0,cur=0;for(let d=1;d<=n;d++){if(o[d]){cur++;best=Math.max(best,cur)}else cur=0}for(let d=lim;d>=1&&o[d];d--)st++;return {i,nm,o,c,st,best}});
- const on=L.filter(h=>h.nm),tot=on.reduce((x,h)=>x+h.c,0),pct=on.length&&lim?Math.round(on.reduce((x,h)=>x+Object.keys(h.o).filter(d=>h.o[d]&&+d<=lim).length,0)/(on.length*lim)*100):0;
- let perf=0;if(on.length)for(let d=1;d<=lim;d++)if(on.every(h=>h.o[d]))perf++;
+ const L=[...Array(N)].map((_,i)=>{const nm=(g(`${p}.n.${i}`)||'').trim(),o=g(`${p}.c.${i}`)||{},c=Object.values(o).filter(Boolean).length,pn=hbPl(m,i,n);let st=0,best=0,cur=0;for(let d=1;d<=n;d++){if(o[d]){cur++;best=Math.max(best,cur)}else if(hbOn(m,i,d))cur=0}st=lim?hbSt(m,i,lim):0;return {i,nm,o,c,st,best,pn}});
+ const on=L.filter(h=>h.nm),tot=on.reduce((x,h)=>x+h.c,0),pct=(()=>{const den=on.reduce((x,h)=>x+hbPl(m,h.i,lim),0);return den?Math.min(100,Math.round(on.reduce((x,h)=>x+hbDone(m,h.i,lim),0)/den*100)):0})();
+ let perf=0;if(on.length)for(let d=1;d<=lim;d++){const pl=on.filter(h=>hbOn(m,h.i,d));if(pl.length&&pl.every(h=>h.o[d]))perf++}
  const top=on.filter(h=>h.st).sort((x,y)=>y.st-x.st).slice(0,3);
  return `<div class="pg hbk">${H('Hábitos',MES[m].toLowerCase())}${MR('habitos',m)}
 <section class="bzhero"><div class="palh1"><small>Meus hábitos de ${MES[m].toLowerCase()}</small><h3>${on.length?(lim?`${pct}% feito até agora`:'Prontos para começar'):'Escolha seus hábitos'}</h3><p>${top.map(h=>`<i class="bzchip">🔥 ${esc(h.nm)} · ${h.st} dia${h.st>1?'s':''}</i>`).join('')||(on.length?'Marque o dia em cada hábito para começar uma sequência.':'Escreva o nome de cada hábito nos cartões abaixo.')}</p><button class="grprov" data-habadd="${m}">＋ Novo hábito</button></div><div class="bzst"><div><b>${on.length}</b><small>hábitos</small></div><div><b>${tot}</b><small>marcações</small></div><div><b>${Math.max(0,...on.map(h=>h.best))}</b><small>melhor sequência</small></div><div><b>${perf}</b><small>dias perfeitos</small></div></div></section>
-<div class="hbg">${L.map(({i,nm,c,st})=>`<div class="hbc" style="--c:${HBC[i%8]}"><div class="hbh"><span class="hbn">${i+1}</span>${I(`${p}.n.${i}`,'Nome do hábito','data-rr')}<button type="button" class="hbx" data-habdel="${m}|${i}" title="Tirar este hábito" aria-label="Tirar este hábito">✕</button></div>
-${nm?`<div class="hbm"><div class="mabar"><i style="width:${Math.round(c/n*100)}%"></i></div><small><b>${c}</b> de ${n} dias${st?` · 🔥 ${st}`:''}</small></div><div class="hcal">${['S','T','Q','Q','S','S','D'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(off)}${[...Array(n)].map((_,j)=>`<button data-c="${p}.c.${i}.${j+1}" data-hab="${i}" aria-pressed="${!!g(`${p}.c.${i}.${j+1}`)}" aria-label="Dia ${j+1}"${m===tm&&j+1===lim?' class="hoje"':''}>${j+1}</button>`).join('')}</div>`:'<p class="gnote">Dê um nome para começar a marcar os dias.</p>'}</div>`).join('')}<button type="button" class="hbc hbadd" data-habadd="${m}"><span>＋</span><b>Novo hábito</b><small>ex.: ler 10 páginas, beber água</small></button></div>${mnav('habitos',m)}</div>`};
+<div class="hbg">${L.map(({i,nm,c,st,pn})=>`<div class="hbc" style="--c:${HBC[i%8]}"><div class="hbh"><span class="hbn">${i+1}</span>${I(`${p}.n.${i}`,'Nome do hábito','data-rr')}<button type="button" class="hbx" data-habdel="${m}|${i}" title="Tirar este hábito" aria-label="Tirar este hábito">✕</button></div>
+${nm?`${hbWUI(m,i)}<div class="hbm"><div class="mabar"><i style="width:${Math.min(100,Math.round(hbDone(m,i,n)/(pn||1)*100))}%"></i></div><small><b>${hbDone(m,i,n)}</b> de ${pn} dias${st?` · 🔥 ${st}`:''}</small></div><div class="hcal">${['S','T','Q','Q','S','S','D'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(off)}${[...Array(n)].map((_,j)=>`<button data-c="${p}.c.${i}.${j+1}" data-hab="${i}" aria-pressed="${!!g(`${p}.c.${i}.${j+1}`)}" aria-label="Dia ${j+1}" class="${m===tm&&j+1===lim?'hoje':''}${hbOn(m,i,j+1)?'':' off'}">${j+1}</button>`).join('')}</div>`:'<p class="gnote">Dê um nome para começar a marcar os dias.</p>'}</div>`).join('')}<button type="button" class="hbc hbadd" data-habadd="${m}"><span>＋</span><b>Novo hábito</b><small>ex.: ler 10 páginas, beber água</small></button></div>${mnav('habitos',m)}</div>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-habadd],[data-habdel]');if(!b)return;
  if(b.dataset.habadd!=null){const m=+b.dataset.habadd;sv(`hab.${m}.k`,HN(m)+1);render(true);setTimeout(()=>{const x=[...document.querySelectorAll('.hbc input')].pop();x&&x.focus()},60);return}
  const[m,i]=b.dataset.habdel.split('|').map(Number),N=HN(m),nm=(g(`hab.${m}.n.${i}`)||'').trim();if(nm&&!confirm(`Tirar o hábito "${nm}" de ${MES[m].toLowerCase()}? As marcações dele neste mês também saem.`))return;
- for(let j=i;j<N-1;j++){sv(`hab.${m}.n.${j}`,g(`hab.${m}.n.${j+1}`)||'');sv(`hab.${m}.c.${j}`,g(`hab.${m}.c.${j+1}`)||{})}sv(`hab.${m}.n.${N-1}`,null);sv(`hab.${m}.c.${N-1}`,null);sv(`hab.${m}.k`,Math.max(1,N-1));render(true)});
+ hbDelAt(m,i);const fut=[];if(nm)for(let m2=m+1;m2<12;m2++){if(hbFind(m2,hbNm(nm))>=0)fut.push(m2)}if(fut.length&&confirm(`Tirar "${nm}" também dos próximos meses (${MES[fut[0]].toLowerCase()}${fut.length>1?' a '+MES[fut.at(-1)].toLowerCase():''})? Os meses que já passaram ficam como estão.`))fut.forEach(m2=>hbDelAt(m2,hbFind(m2,hbNm(nm))));render(true)});
+const HBW=[['all','Todos os dias'],['sem','Só semana'],['fds','Só fim de semana'],['esc','Escolher dias']];
+const hbW=(m,i)=>{const w=g(`hab.${m}.w.${i}`);return typeof w==='string'&&w?w:'all'};
+const hbOn=(m,i,d)=>{const w=hbW(m,i);if(w==='all')return true;const wd=(new Date(Y,m,d).getDay()+6)%7;if(w==='sem')return wd<5;if(w==='fds')return wd>=5;if(w.startsWith('d:'))return w[2+wd]==='1';return true};
+const hbPl=(m,i,up)=>{let n=0;for(let d=1;d<=up;d++)if(hbOn(m,i,d))n++;return n};
+const hbDone=(m,i,up)=>{let n=0;for(let d=1;d<=up;d++)if(g(`hab.${m}.c.${i}.${d}`))n++;return n};
+const hbSt=(m,i,dn)=>{let s=0;for(let j=dn;j>=1;j--){if(g(`hab.${m}.c.${i}.${j}`))s++;else if(hbOn(m,i,j)&&j!==dn)break}return s};
+const hbWUI=(m,i)=>{const w=hbW(m,i),md=w.startsWith('d:')?'esc':w;return `<div class="hbw">${HBW.map(([k,l])=>`<button type="button" data-hbw="${m}|${i}|${k}" aria-pressed="${md===k}">${l}</button>`).join('')}</div>${md==='esc'?`<div class="hbwd">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((x,j)=>`<button type="button" data-hbwd="${m}|${i}|${j}" aria-pressed="${w[2+j]==='1'}">${x}</button>`).join('')}</div>`:''}`};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hbw],[data-hbwd]');if(!b)return;e.preventDefault();
+ if(b.dataset.hbw){const[m,i,k]=b.dataset.hbw.split('|');let v=k;if(k==='esc'){const w=hbW(+m,+i);v=w.startsWith('d:')?w:'d:'+[0,1,2,3,4,5,6].map(j=>w==='all'||(w==='sem'&&j<5)||(w==='fds'&&j>=5)?'1':'0').join('')}sv(`hab.${m}.w.${i}`,v==='all'?null:v);hbFwdW(+m,+i);save()}
+ else{const[m,i,j]=b.dataset.hbwd.split('|').map(Number),w=hbW(m,i),a=(w.startsWith('d:')?w.slice(2):'1111111').split('');a[j]=a[j]==='1'?'0':'1';if(!a.includes('1'))return toastMc('Deixe pelo menos um dia');sv(`hab.${m}.w.${i}`,'d:'+a.join(''));hbFwdW(m,i);save()}
+ render(true)});
+/* hábitos valem do mês em que foram criados em diante */
+const hbNm=x=>String(x||'').trim().toLowerCase();
+const hbFind=(m,nm)=>{const N=HN(m);for(let i=0;i<N;i++)if(hbNm(g(`hab.${m}.n.${i}`))===nm)return i;return -1};
+function hbAddTo(m,name,w){if(hbFind(m,hbNm(name))>=0)return;const N=HN(m);let i=0;for(;i<N;i++)if(!(g(`hab.${m}.n.${i}`)||'').trim()&&!Object.values(g(`hab.${m}.c.${i}`)||{}).some(Boolean))break;S.hab=isO(S.hab)?S.hab:{};const H=S.hab[m]=isO(S.hab[m])?S.hab[m]:{};H.n=isO(H.n)?H.n:{};H.n[i]=name.trim();if(w){H.w=isO(H.w)?H.w:{};H.w[i]=w}if(i>=N)H.k=i+1}
+function hbFwd(m,i,old){const nm=(g(`hab.${m}.n.${i}`)||'').trim(),w=g(`hab.${m}.w.${i}`)||null;old=(old||'').trim();if(hbNm(old)===hbNm(nm)&&old)return;
+ for(let m2=m+1;m2<12;m2++){let j=old?hbFind(m2,hbNm(old)):-1;if(j>=0){if(nm){S.hab[m2].n[j]=nm}continue}if(nm&&hbFind(m2,hbNm(nm))<0)hbAddTo(m2,nm,w)}}
+function hbFwdW(m,i){const nm=hbNm(g(`hab.${m}.n.${i}`)),w=g(`hab.${m}.w.${i}`)||null;if(!nm)return;for(let m2=m+1;m2<12;m2++){const j=hbFind(m2,nm);if(j<0)continue;S.hab[m2].w=isO(S.hab[m2].w)?S.hab[m2].w:{};S.hab[m2].w[j]=w}}
+function hbDelAt(m,i){const N=HN(m);for(let j=i;j<N-1;j++){sv(`hab.${m}.n.${j}`,g(`hab.${m}.n.${j+1}`)||'');sv(`hab.${m}.c.${j}`,g(`hab.${m}.c.${j+1}`)||{});sv(`hab.${m}.w.${j}`,g(`hab.${m}.w.${j+1}`)||null)}sv(`hab.${m}.n.${N-1}`,null);sv(`hab.${m}.c.${N-1}`,null);sv(`hab.${m}.w.${N-1}`,null);sv(`hab.${m}.k`,Math.max(1,N-1))}
+function hbMig(){if(S._hbfw)return;let any=0;for(let m=0;m<11;m++){const N=HN(m);for(let i=0;i<N;i++){const nm=(g(`hab.${m}.n.${i}`)||'').trim();if(!nm)continue;any=1;for(let m2=m+1;m2<12;m2++)hbAddTo(m2,nm,g(`hab.${m}.w.${i}`)||null)}}if(!any)return;S._hbfw=1;try{UN.skip=1;save()}finally{UN.skip=0}try{UN.ref=S;UN.prev=unC(S)}catch(e){}}
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&/^hab\.\d+\.n\.\d+$/.test(t.dataset.b||''))t.dataset.hbold=t.value});
+document.addEventListener('change',e=>{const t=e.target,mm=t&&t.dataset&&(t.dataset.b||'').match(/^hab\.(\d+)\.n\.(\d+)$/);if(!mm)return;hbFwd(+mm[1],+mm[2],t.dataset.hbold||'');t.dataset.hbold=t.value;save()});
 const HN=m=>Math.max(1,+(g(`hab.${m}.k`)??8),...Object.keys(g(`hab.${m}.n`)||{}).filter(k=>/^\d+$/.test(k)&&(g(`hab.${m}.n.${k}`)||'').trim()).map(k=>+k+1));
 const num=v=>{v=String(v??'').replace(/[R$\s]/g,'');if(!v)return 0;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?n:0};
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -4219,7 +4241,7 @@ const habMes=m=>{const nd=mdays(m),tm=+TK.slice(5,7)-1,upto=m<tm?nd:m===tm?+TK.s
  return `<div class="mhh"><div><h2>Hábitos do mês</h2><p class="mhs">${tot} marcações · ${hs.length} hábito${hs.length>1?'s':''}</p></div><div class="mhg">${ring(tot,base,'var(--pinkd)',64)}</div></div><div class="mhx"><span></span><div class="mhd" style="--n:${nd}">${[...Array(nd)].map((_,d)=>`<span>${(d+1)%5===0||d===0?d+1:''}</span>`).join('')}</div></div>${rows}<a class="pill sm" href="#habitos-${m}" style="margin-top:12px">Abrir Hábitos</a>`};
 V.mes=a=>{const m=+a,p=`m.${m}`,tm=+TK.slice(5,7)-1,nd=mdays(m),[c1,c2]=RFSKY[m],lim=m===tm?+TK.slice(8,10):m<tm?nd:0;
  let nev=0,livres=0,datas=[];for(let d=1;d<=nd;d++){const k=K(new Date(Y,m,d)),e=evs(k).length;nev+=e;if(!e)livres++;const f=FER(k);if(f)datas.push(d+' '+f.split(' · ')[0])}
- const hb=[...Array(HN(m))].map((_,i)=>(g(`hab.${m}.n.${i}`)||'').trim()?i:-1).filter(i=>i>=0);let hc=0;hb.forEach(i=>{for(let d=1;d<=lim;d++)if(g(`hab.${m}.c.${i}.${d}`))hc++});const hp=hb.length&&lim?Math.round(hc/(hb.length*lim)*100):0;
+ const hb=[...Array(HN(m))].map((_,i)=>(g(`hab.${m}.n.${i}`)||'').trim()?i:-1).filter(i=>i>=0);let hc=0,hpl=0;hb.forEach(i=>{hc+=hbDone(m,i,lim);hpl+=hbPl(m,i,lim)});const hp=hpl?Math.min(100,Math.round(hc/hpl*100)):0;
  const pt=[0,1,2,3,4,5,6,7].filter(i=>(g(`${p}.p.${i}.t`)||'').trim()),pk=pt.filter(i=>g(`${p}.p.${i}.k`)).length;
  const card=(cls,ic,t,sub,body)=>`<section class="dc rfc ${cls}"><div class="dch"><div><h2><span class="rfi">${ic}</span>${t}</h2>${sub?`<p>${sub}</p>`:''}</div></div>${body}</section>`;
  return `<div class="pg home cal mesk">${calHead(`${MES[m]} 2027`,m,'Mês')}${ST(mesT(m),`#mes-${m}`)}
@@ -5293,7 +5315,7 @@ function plAnswer(q){const Q=nrm(q),has=(...w)=>w.some(x=>Q.includes(x));
  const dia=has('amanha')?add(P(TK),1):has('ontem')?add(P(TK),-1):(has('hoje','agenda','compromisso','tenho que fazer'))?P(TK):null;
  if(dia&&!has('habito')){const k=K(dia),a=plAg(k),f=FER(k);return `**${has('amanha')?'Amanhã':has('ontem')?'Ontem':'Hoje'}, ${plFmtD(k)}**${f?`\n- ✦ ${f}`:''}\n${a.length?a.join('\n'):'- Nada marcado na agenda.'}`}
  // hábitos
- if(has('habito')){const d=P(TK),m=d.getMonth(),dn=d.getDate(),hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n);if(!hb.length)return 'Você ainda não criou hábitos neste mês.';const f=hb.filter(h=>g(`hab.${m}.c.${h.i}.${dn}`)),nf=hb.filter(h=>!g(`hab.${m}.c.${h.i}.${dn}`));return `**Hábitos de hoje**: ${f.length} de ${hb.length}\n- Feitos: ${f.map(h=>h.n).join(', ')||'nenhum ainda'}\n- Faltam: ${nf.map(h=>h.n).join(', ')||'nenhum 🎉'}`}
+ if(has('habito')){const d=P(TK),m=d.getMonth(),dn=d.getDate(),hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n&&hbOn(m,h.i,dn));if(!hb.length)return 'Nenhum hábito planejado para hoje.';const f=hb.filter(h=>g(`hab.${m}.c.${h.i}.${dn}`)),nf=hb.filter(h=>!g(`hab.${m}.c.${h.i}.${dn}`));return `**Hábitos de hoje**: ${f.length} de ${hb.length}\n- Feitos: ${f.map(h=>h.n).join(', ')||'nenhum ainda'}\n- Faltam: ${nf.map(h=>h.n).join(', ')||'nenhum 🎉'}`}
  // metas
  if(has('meta')){const L=[];let T=0,D=0;[1,2].forEach(sm=>areasL().forEach(([k,l])=>{const o=g(`mt.${sm}.${k}`)||{};for(const i in o){const r=o[i];if(!r||!(r.t||'').trim())continue;T++;if(r.k)D++;else L.push(`- ${l}: ${r.t.trim()} (${sm}º sem.)`)}}));return T?`**Metas**: ${D} de ${T} concluídas.\n${L.length?'Faltam:\n'+L.slice(0,12).join('\n'):'Todas concluídas! 🎉'}`:'Você ainda não escreveu metas.'}
  // viagens
@@ -6076,7 +6098,7 @@ function xpCalc(){let xp=0;for(const m in S.hab||{})for(const i in S.hab[m].c||{
 const SPN=['#e6a6b8','#b9a6e0','#8fc3b0','#e9c27a','#9bbbe6','#c79bc9','#e3a58c','#7fa9c9'];
 V.indice=()=>{const k=TK,d=P(k),x=S.d?.[k]||{},nome=((g('dono')||'').trim().split(' ')[0]),m=d.getMonth(),dn=d.getDate(),hp=heroP||autoP();
  const L=(l,h)=>isHid(h)?'':`<a href="${h}">${l}</a>`;
- const hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n).map(h=>{let s=0;for(let j=dn;j>=1&&g(`hab.${m}.c.${h.i}.${j}`);j--)s++;return{...h,on:!!g(`hab.${m}.c.${h.i}.${dn}`),s}});
+ const hb=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n&&(hbOn(m,h.i,dn)||g(`hab.${m}.c.${h.i}.${dn}`))).map(h=>({...h,on:!!g(`hab.${m}.c.${h.i}.${dn}`),s:hbSt(m,h.i,dn)}));
  const done=hb.filter(h=>h.on).length,pct=hb.length?Math.round(done/hb.length*100):0;
  const pr=[0,1,2].map(i=>({i,t:g(`d.${k}.p.${i}.t`)||'',k:!!g(`d.${k}.p.${i}.k`)})),prd=pr.filter(p=>p.k).length;
  const OSL=(()=>{const O=S.oura;if(!O||!O.d)return null;const ks=Object.keys(O.d).filter(q=>O.d[q]&&O.d[q].h!=null).sort();if(!ks.length)return null;const an=O.d[k]&&O.d[k].h!=null?k:ks[ks.length-1];return{an,h:Math.round(O.d[an].h*60)/60}})();
@@ -6528,7 +6550,7 @@ document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.altKey)ret
  e.preventDefault();unDo(k==='y'||e.shiftKey)},true);
 setTimeout(()=>{UN.ref=S;UN.prev=unC(S)},0);
 /*FIN:END*/
-function render(keep){setTimeout(()=>{const f=document.querySelector('.fgp');if(f)loadInkImgs(f)},60);setTimeout(()=>{const c=document.getElementById('cplist');if(c&&!c.dataset.ok){c.dataset.ok=1;cpLista()}},60);if(SB&&!SESSION&&location.hash!=='#entrar'){location.replace('#entrar')}
+function render(keep){try{hbMig()}catch(e){}setTimeout(()=>{const f=document.querySelector('.fgp');if(f)loadInkImgs(f)},60);setTimeout(()=>{const c=document.getElementById('cplist');if(c&&!c.dataset.ok){c.dataset.ok=1;cpLista()}},60);if(SB&&!SESSION&&location.hash!=='#entrar'){location.replace('#entrar')}
  let r=route();if(!r){location.replace('#'+(S.opened?`dia-${TK}`:'capa'));return}
  const[n,a,mm]=r,y=scrollY;document.body.classList.toggle('nochrome',n==='capa'||n==='entrar');
  const MN=document.getElementById('main');MN.innerHTML=V[n](a);MN.classList.remove('sl-l','sl-r','si-l','si-r');if(SLIDE){void MN.offsetWidth;MN.classList.add(SLIDE>0?'si-l':'si-r');SLIDE=0}
