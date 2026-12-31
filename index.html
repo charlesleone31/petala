@@ -530,7 +530,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--rule);text-align:right;font-va
 .tri{display:flex;align-items:center;gap:8px;border-bottom:1px solid color-mix(in srgb,var(--tc) 22%,light-dark(#fff,#212121))}
 .tri:last-child{border:0}
 .tri .tim{width:54px;flex:none;border:0;background:none;font:600 12px var(--fb);color:color-mix(in srgb,var(--tc) 70%,light-dark(#333,#d9d9d9));min-height:36px;padding:0}
-.tri .ln{border:0;flex:1;min-height:36px;background:none}
+.tri .ln{border:0;flex:1;min-height:36px;background:none}.tcal,.tcal0{flex:none;width:30px;height:30px}.tcal{border:0;border-radius:50%;background:none;font-size:15px;cursor:pointer;opacity:.28;filter:grayscale(1);padding:0}.tcal.on{opacity:1;filter:none;background:color-mix(in srgb,var(--pinkd) 12%,transparent)}.agcn{font-size:12px;color:var(--mute);margin:6px 0 0}.lgn{flex-basis:100%;font-size:12px;color:var(--mute)}.cnew{margin:10px 0;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--pinkd) 9%,light-dark(#fff,#221d1e));border:1px solid color-mix(in srgb,var(--pinkd) 25%,transparent)}.cnew b{font-size:14px}.cnewr{display:flex;gap:8px;margin:8px 0}.cnewr input{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;font:inherit;background:light-dark(#fff,#1b1718);color:inherit;min-width:0}.cnewr .tim{width:70px;flex:none}.cnewr [data-cnewt]{flex:1}.cnewa{display:flex;gap:8px;justify-content:flex-end}.cnewa .on{background:var(--pinkd);color:#fff;border-color:var(--pinkd)}
 .calh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .calk{font:600 13px var(--fb);color:#8a7480}.calt{font:400 40px/1.1 var(--ft);margin:2px 0 0;color:light-dark(#3d2a35,#e0d1da)}
 .calc{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -3401,7 +3401,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 28';
+const APPV='28/12 · 29';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -3629,7 +3629,7 @@ V.dia=a=>{const d=P(a),k=a,m=d.getMonth(),dn=d.getDate(),p=`d.${k}`,f=FER(k),pv=
  return `<div class="pg">${H(`${dn} de ${MES[m].toLowerCase()}`,WDL[d.getDay()],'2027')}
 <div class="acts"><a class="pill sm" href="#diario-${k}">Meu diário</a></div>
 ${dvVerseBan(k)}${lookBan(k)}${f?`<div class="dtban">${f.split(' · ').map(x=>`<span>✿ ${esc(x)}</span>`).join('')}</div>`:''}<div class="cols"><div>${SEC('Prioridades')}${prio(p+'.p')}
-${SEC('Agenda do dia')}${turnos(p)}
+${SEC('Agenda do dia',`<button type="button" class="pill sm" data-cnew="${k}">📅 Novo compromisso</button>`)}${cnewBox(k)}${turnos(p)}<p class="agcn">📅 ligado = aparece no calendário do mês e do ano. O resto fica só neste dia.</p>
 </div><div>${SEC('Lista de tarefas')}${list(p+'.t',8)}
 ${SEC('Check-in de hábitos',`<a href="#habitos-${m}">${hb.length?`${hd} de ${hb.length}`:'Hábitos'}</a>`)}
 ${hb.length?hb.map((h,j)=>`<div class="rt${h.on?' on':''}" style="--c:${SPN[j%8]}"><span class="ri">${h.on?'🌸':'🌱'}</span><div class="rx"><b>${esc(h.n)}</b><small>${hbSub(m,h.i,dn,h.on,k===TK)||(k===TK?'ainda não hoje':'ainda não')}</small></div><button class="rc" data-c="hab.${m}.c.${h.i}.${dn}" data-rrc aria-pressed="${h.on}" aria-label="Feito">✓</button></div>`).join(''):`<p class="note">Escreva seus hábitos em <a href="#habitos-${m}">Hábitos de ${MES[m].toLowerCase()}</a> e eles aparecem aqui todos os dias.</p>`}
@@ -4245,20 +4245,36 @@ document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('i
 const TUR=[['m','Manhã','☀︎','#f6b26b'],['t','Tarde','⛅︎','#6fa3e0'],['n','Noite','☾','#8d6bb8']],TURH={m:9,t:15,n:20};
 (function migrar(){let ch=false;for(const k in S.d||{}){const x=S.d[k];if(!x||!x.h)continue;const hs=Object.entries(x.h).filter(([,v])=>v&&String(v).trim()).sort((a,b)=>+a[0]-+b[0]);x.ag=x.ag||{};
  for(const[h,v]of hs){const p=+h<12?'m':+h<18?'t':'n';x.ag[p]=x.ag[p]||{};let i=0;while(x.ag[p][i]&&(x.ag[p][i].t||'').trim())i++;x.ag[p][i]={h:`${pad(+h)}:00`,t:String(v)}}delete x.h;ch=true}if(ch)save()})();
-const evs=k=>{const a=g(`d.${k}.ag`)||{},out=[];for(const[p]of TUR)for(const i in a[p]||{}){const e=a[p][i];if(e&&(e.t||'').trim()){const hh=/^(\d{1,2}):?(\d{2})?/.exec(e.h||'');out.push({p,i:+i,t:e.t.trim(),h:hh?`${pad(+hh[1])}:${hh[2]||'00'}`:'',v:hh?+hh[1]+(+(hh[2]||0))/60:TURH[p]+(+i)*.6})}}return out.sort((x,y)=>x.v-y.v)};
-const turnos=p=>`<div class="turs">${TUR.map(([t,l,ic,c])=>{const n=NR(`${p}.ag.${t}`,4);return `<div class="tur tu-${t}"><div class="tuh"><span class="tui">${ic}</span><b>${l}</b></div>${[...Array(n)].map((_,i)=>`<div class="tri"><input class="tim" data-b="${p}.ag.${t}.${i}.h" value="${esc(g(`${p}.ag.${t}.${i}.h`))}" placeholder="--:--" inputmode="numeric" maxlength="5" aria-label="Horário">${I(`${p}.ag.${t}.${i}.t`,i?'':'O que vai fazer?','data-rr')}</div>`).join('')}${LB(`${p}.ag.${t}`,4)}</div>`}).join('')}</div>`;
+const evs=k=>{const a=g(`d.${k}.ag`)||{},out=[];for(const[p]of TUR)for(const i in a[p]||{}){const e=a[p][i];if(e&&(e.t||'').trim()){const hh=/^(\d{1,2}):?(\d{2})?/.exec(e.h||'');out.push({p,i:+i,c:e.c===undefined||!!e.c,t:e.t.trim(),h:hh?`${pad(+hh[1])}:${hh[2]||'00'}`:'',v:hh?+hh[1]+(+(hh[2]||0))/60:TURH[p]+(+i)*.6})}}return out.sort((x,y)=>x.v-y.v)};
+const turnos=p=>`<div class="turs">${TUR.map(([t,l,ic,c])=>{const n=NR(`${p}.ag.${t}`,4);return `<div class="tur tu-${t}"><div class="tuh"><span class="tui">${ic}</span><b>${l}</b></div>${[...Array(n)].map((_,i)=>`<div class="tri"><input class="tim" data-b="${p}.ag.${t}.${i}.h" value="${esc(g(`${p}.ag.${t}.${i}.h`))}" placeholder="--:--" inputmode="numeric" maxlength="5" aria-label="Horário">${I(`${p}.ag.${t}.${i}.t`,i?'':'O que vai fazer?','data-rr')}${agcBtn(p,t,i)}</div>`).join('')}${LB(`${p}.ag.${t}`,4)}</div>`}).join('')}</div>`;
 function skyCard(k,titulo){const ev=evs(k),hr=k===TK?new Date().getHours()+new Date().getMinutes()/60:-1;let row=[0,0];
  return `<section class="dc sky"><div class="skh"><div><h2>${titulo||'Agenda de hoje'}</h2><p>${ev.length} compromisso${ev.length===1?'':'s'}</p></div><a class="open" href="#dia-${k}">▦ Abrir dia</a></div>
 <div class="tl">${ev.length?ev.slice(0,8).map((e,j)=>`<a class="evc tu-${e.p}${e.v<hr?' past':''}" href="#dia-${k}" style="left:${Math.max(0,Math.min(76,(e.v-6)/17*100-8))}%;top:${j%2?52:6}px"><b>${esc(e.t.length>22?e.t.slice(0,21)+'…':e.t)}</b><small>${e.h||TUR.find(t=>t[0]===e.p)[1]}</small></a>`).join(''):`<p class="tle">Nada marcado. Toque em Abrir dia para planejar.</p>`}</div>
 <svg class="skl" viewBox="0 0 600 60" preserveAspectRatio="none"><path d="M0 40 Q150 10 300 34 T600 28 V60 H0z" fill="#3f6a64" opacity=".85"/><path d="M0 50 Q200 34 380 48 T600 44 V60 H0z" fill="#2d4d4a"/></svg>
 <div class="hrs">${['6h','9h','12h','15h','18h','21h'].map(h=>`<span>${h}</span>`).join('')}</div></section>`}
+/* agenda do dia x calendário (31/12): só vai para o calendário o que estiver com 📅 */
+const evc=k=>evs(k).filter(e=>e.c);
+const agcP=/^d\.\d{4}-\d\d-\d\d\.ag\.[mtn]\.\d+\.t$/;
+document.addEventListener('input',e=>{const t=e.target,b=t&&t.dataset&&t.dataset.b;if(!b||!agcP.test(b))return;const base=b.slice(0,-2);if(g(base+'.c')===undefined&&!(g(b)||'').trim())sv(base+'.c',false)},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-agc]');if(!b)return;e.preventDefault();const p=b.dataset.agc,c=g(p);sv(p,!(c===undefined||!!c));save();render(true)});
+const agcBtn=(p,t,i)=>{const r=g(`${p}.ag.${t}.${i}`)||{};if(!(r.t||'').trim())return '<span class="tcal0"></span>';const on=r.c===undefined||!!r.c;return `<button type="button" class="tcal${on?' on':''}" data-agc="${p}.ag.${t}.${i}.c" aria-pressed="${on}" title="${on?'Está no calendário. Toque para tirar.':'Só no dia. Toque para mostrar no calendário.'}" aria-label="Mostrar no calendário">📅</button>`};
+const cnewBox=k=>window.__cnew!==k?'':`<div class="cnew"><b>📅 Novo compromisso no calendário</b><div class="cnewr"><input class="tim" data-cnewh placeholder="--:--" inputmode="numeric" maxlength="5" aria-label="Horário"><input data-cnewt placeholder="Ex.: aniversário da Ana, dentista" aria-label="Compromisso" enterkeyhint="done"></div><div class="cnewa"><button type="button" class="pill sm" data-cnewx>Cancelar</button><button type="button" class="pill sm on" data-cnewok="${k}">Salvar no calendário</button></div></div>`;
+const cnewSave=k=>{const ti=document.querySelector('[data-cnewt]'),hi=document.querySelector('[data-cnewh]');const t=(ti&&ti.value||'').trim();if(!t){ti&&ti.focus();return}
+ const hm=/^(\d{1,2})(?:[:h]?(\d{2}))?/.exec((hi&&hi.value||'').trim());const h=hm&&+hm[1]<24?`${pad(+hm[1])}:${hm[2]||'00'}`:'';const tu=h?(+h.slice(0,2)<12?'m':+h.slice(0,2)<18?'t':'n'):'m';
+ const ag=g(`d.${k}.ag.${tu}`)||{};let i=0;while(ag[i]&&((ag[i].t||'').trim()||(ag[i].h||'').trim()))i++;sv(`d.${k}.ag.${tu}.${i}`,{h,t,c:true});window.__cnew='';save();render(true);toastMc&&toastMc('Salvo no calendário 📅')};
+document.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('[data-cnew]');if(n){e.preventDefault();e.stopPropagation();const k=n.dataset.cnew;window.__cnew=k;if(location.hash!=='#dia-'+k)location.hash='#dia-'+k;else render(true);setTimeout(()=>{const x=document.querySelector('[data-cnewt]');x&&x.focus()},250);return}
+ if(e.target.closest&&e.target.closest('[data-cnewx]')){window.__cnew='';render(true);return}
+ const o=e.target.closest&&e.target.closest('[data-cnewok]');if(o)cnewSave(o.dataset.cnewok)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-cnewt],[data-cnewh]')){e.preventDefault();const o=document.querySelector('[data-cnewok]');o&&cnewSave(o.dataset.cnewok)}});
+window.addEventListener('hashchange',()=>{if(window.__cnew&&location.hash!=='#dia-'+window.__cnew)window.__cnew=''});
+
 function calGrid(m){const f=new Date(Y,m,1),s=monday(f),n=Math.ceil(((f-s)/864e5+new Date(Y,m+1,0).getDate())/7);
  let h=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<span class="cgh">${x}</span>`).join('');
- for(let w=0;w<n*7;w++){const d=add(s,w),k=K(d),out=d.getMonth()!==m,ev=out?[]:evs(k),fe=FER(k),hj=(g(`d.${k}.hoje`)||'').trim().split('\n')[0];
+ for(let w=0;w<n*7;w++){const d=add(s,w),k=K(d),out=d.getMonth()!==m,ev=out?[]:evc(k),fe=FER(k),hj=(g(`d.${k}.hoje`)||'').trim().split('\n')[0];
   const chips=[...(fe?[`<span class="chip fe">${esc(fe)}</span>`]:[]),...ev.map(e=>`<span class="chip tu-${e.p}">${e.h?`<i>${e.h}</i> `:''}${esc(e.t)}</span>`),...(hj&&!ev.length?[`<span class="chip ot">${esc(hj)}</span>`]:[])];
-  h+=out?`<div class="cgc out"><span class="cn">${d.getDate()}</span></div>`:`<a class="cgc${k===TK?' hoje':''}" href="#dia-${k}"><span class="cn">${d.getDate()}</span><span class="cp">+</span>${chips.slice(0,3).join('')}${chips.length>3?`<span class="more">+${chips.length-3} mais</span>`:''}</a>`}
- return `<div class="cg">${h}</div><div class="leg">${TUR.map(([t,l])=>`<span class="tu-${t}"><i></i>${l}</span>`).join('')}<span class="fe"><i></i>Feriado e data</span></div>`}
-const calHead=(t,m,act)=>{const pv=m>0?`#mes-${m-1}`:null,nx=m>=0&&m<11?`#mes-${m+1}`:null,tm=+TK.slice(5,7)-1;return `<div class="calh"><div><div class="calk">Calendário</div><h1 class="calt">${t}</h1></div><div class="calc">${pv?`<a class="cb" href="${pv}" aria-label="Mês anterior">‹</a>`:''}${nx?`<a class="cb" href="${nx}" aria-label="Próximo mês">›</a>`:''}<a class="cb" href="#mes-${tm}">Hoje</a><span class="seg2">${[['Ano','#ano'],['Mês',`#mes-${m<0?tm:m}`],['Semana',`#semana-${wkOf(m<0||m===tm?P(TK):new Date(Y,m,1))}`],['Dia',`#dia-${m<0||m===tm?TK:K(new Date(Y,m,1))}`]].map(([l,h])=>`<a href="${h}" class="${l===act?'on':''}">${l}</a>`).join('')}</span><a class="cb new" href="#dia-${m<0||m===tm?TK:K(new Date(Y,m,1))}">+ Novo</a></div></div>`};
+  h+=out?`<div class="cgc out"><span class="cn">${d.getDate()}</span></div>`:`<a class="cgc${k===TK?' hoje':''}" href="#dia-${k}"><span class="cn">${d.getDate()}</span><span class="cp" data-cnew="${k}" role="button" aria-label="Novo compromisso">+</span>${chips.slice(0,3).join('')}${chips.length>3?`<span class="more">+${chips.length-3} mais</span>`:''}</a>`}
+ return `<div class="cg">${h}</div><div class="leg">${TUR.map(([t,l])=>`<span class="tu-${t}"><i></i>${l}</span>`).join('')}<span class="fe"><i></i>Feriado e data</span><span class="lgn">📅 Aqui aparecem os compromissos com 📅. O resto da agenda fica só no dia.</span></div>`}
+const calHead=(t,m,act)=>{const pv=m>0?`#mes-${m-1}`:null,nx=m>=0&&m<11?`#mes-${m+1}`:null,tm=+TK.slice(5,7)-1;return `<div class="calh"><div><div class="calk">Calendário</div><h1 class="calt">${t}</h1></div><div class="calc">${pv?`<a class="cb" href="${pv}" aria-label="Mês anterior">‹</a>`:''}${nx?`<a class="cb" href="${nx}" aria-label="Próximo mês">›</a>`:''}<a class="cb" href="#mes-${tm}">Hoje</a><span class="seg2">${[['Ano','#ano'],['Mês',`#mes-${m<0?tm:m}`],['Semana',`#semana-${wkOf(m<0||m===tm?P(TK):new Date(Y,m,1))}`],['Dia',`#dia-${m<0||m===tm?TK:K(new Date(Y,m,1))}`]].map(([l,h])=>`<a href="${h}" class="${l===act?'on':''}">${l}</a>`).join('')}</span><a class="cb new" href="#dia-${m<0||m===tm?TK:K(new Date(Y,m,1))}" data-cnew="${m<0||m===tm?TK:K(new Date(Y,m,1))}">+ Novo</a></div></div>`};
 const habMes=m=>{const nd=mdays(m),tm=+TK.slice(5,7)-1,upto=m<tm?nd:m===tm?+TK.slice(8,10):0;
  const hs=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n);
  if(!hs.length)return `<h2>Hábitos do mês</h2><p class="empty">Escreva seus hábitos em <a href="#habitos-${m}">Hábitos de ${MES[m].toLowerCase()}</a> e o resumo do mês aparece aqui.</p>`;
@@ -4269,9 +4285,9 @@ const habMes=m=>{const nd=mdays(m),tm=+TK.slice(5,7)-1,upto=m<tm?nd:m===tm?+TK.s
 /* calendário do mês: tocar nas etiquetas e ver a lista do mês (31/12) */
 const mlHtml=(w,m)=>{const WD=['dom','seg','ter','qua','qui','sex','sáb'],nd=mdays(m),tm=+TK.slice(5,7)-1,lim=m===tm?+TK.slice(8,10):m<tm?nd:0,p=`m.${m}`;
  const row=(d,k,t,go,x)=>`<a class="yli${k<TK?' past':''}${k===TK?' hoje':''}${x||''}" href="#dia-${k}"><span class="yld"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></span><span class="ylt">${t}</span><span class="ylgo">${go||'›'}</span></a>`;
- if(w==='ev'){let h='';for(let n=1;n<=nd;n++){const d=new Date(Y,m,n),k=K(d);evs(k).forEach(e=>{const tu=TUR.find(t=>t[0]===e.p);h+=row(d,k,`${tu?`<i style="background:${tu[3]}" title="${tu[1]}"></i>`:''}<span>${e.h?`<em>${e.h}</em> `:''}${esc(e.t)}</span>`)})}
-  return h||`<p class="empty">Nenhum compromisso em ${MES[m].toLowerCase()} ainda. Toque num dia do calendário para anotar.</p>`}
- if(w==='lv'){let h='';for(let n=1;n<=nd;n++){const d=new Date(Y,m,n),k=K(d);if(!evs(k).length){const f=FER(k);h+=`<a class="mlv${k<TK?' past':''}${k===TK?' hoje':''}${f?' fe':''}" href="#dia-${k}"${f?` title="${esc(f)}"`:''}><b>${n}</b><small>${WD[d.getDay()]}</small></a>`}}
+ if(w==='ev'){let h='';for(let n=1;n<=nd;n++){const d=new Date(Y,m,n),k=K(d);evc(k).forEach(e=>{const tu=TUR.find(t=>t[0]===e.p);h+=row(d,k,`${tu?`<i style="background:${tu[3]}" title="${tu[1]}"></i>`:''}<span>${e.h?`<em>${e.h}</em> `:''}${esc(e.t)}</span>`)})}
+  return h||`<p class="empty">Nenhum compromisso em ${MES[m].toLowerCase()} ainda. Toque no + de um dia do calendário para criar um.</p>`}
+ if(w==='lv'){let h='';for(let n=1;n<=nd;n++){const d=new Date(Y,m,n),k=K(d);if(!evc(k).length){const f=FER(k);h+=`<a class="mlv${k<TK?' past':''}${k===TK?' hoje':''}${f?' fe':''}" href="#dia-${k}"${f?` title="${esc(f)}"`:''}><b>${n}</b><small>${WD[d.getDay()]}</small></a>`}}
   return h?`<p class="mlnote">Dias sem compromisso anotado. Toque para abrir o dia.</p><div class="mlvg">${h}</div>`:`<p class="empty">Todos os dias têm compromisso.</p>`}
  if(w==='hb'){const hs=[...Array(HN(m))].map((_,i)=>({i,n:(g(`hab.${m}.n.${i}`)||'').trim()})).filter(h=>h.n);
   if(!hs.length)return `<p class="empty">Nenhum hábito em ${MES[m].toLowerCase()}. <a href="#habitos-${m}">Criar hábitos</a></p>`;
@@ -4289,7 +4305,7 @@ const mlBox=m=>{const w=window.__ml;if(!w)return '';const T={ev:'🗓️ Comprom
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ml]');if(!b)return;e.preventDefault();window.__ml=window.__ml===b.dataset.ml?'':b.dataset.ml;render(true)});
 window.addEventListener('hashchange',()=>{window.__ml=''});
 V.mes=a=>{const m=+a,p=`m.${m}`,tm=+TK.slice(5,7)-1,nd=mdays(m),[c1,c2]=RFSKY[m],lim=m===tm?+TK.slice(8,10):m<tm?nd:0;
- let nev=0,livres=0,datas=[];for(let d=1;d<=nd;d++){const k=K(new Date(Y,m,d)),e=evs(k).length;nev+=e;if(!e)livres++;const f=FER(k);if(f)datas.push(d+' '+f.split(' · ')[0])}
+ let nev=0,livres=0,datas=[];for(let d=1;d<=nd;d++){const k=K(new Date(Y,m,d)),e=evc(k).length;nev+=e;if(!e)livres++;const f=FER(k);if(f)datas.push(d+' '+f.split(' · ')[0])}
  const hb=[...Array(HN(m))].map((_,i)=>(g(`hab.${m}.n.${i}`)||'').trim()?i:-1).filter(i=>i>=0);let hc=0,hpl=0;hb.forEach(i=>{hc+=hbDone(m,i,lim);hpl+=hbPl(m,i,lim)});const hp=hpl?Math.min(100,Math.round(hc/hpl*100)):0;
  const pt=[0,1,2,3,4,5,6,7].filter(i=>(g(`${p}.p.${i}.t`)||'').trim()),pk=pt.filter(i=>g(`${p}.p.${i}.k`)).length;
  const card=(cls,ic,t,sub,body)=>`<section class="dc rfc ${cls}"><div class="dch"><div><h2><span class="rfi">${ic}</span>${t}</h2>${sub?`<p>${sub}</p>`:''}</div></div>${body}</section>`;
@@ -4312,7 +4328,7 @@ const anoResumo=()=>{const H={};for(let m=0;m<12;m++){const nd=mdays(m);for(let 
  return `<div class="dash yres"><section class="dc" style="grid-column:span 7"><div class="ymh2"><h2>Meu ano em hábitos</h2><div class="yk"><b>${dias}</b><small>dias com hábito<br>${tot} marcações</small></div></div>${habs}</section><section class="dc" style="grid-column:span 5">${metas}</section></div>`};
 /* calendário do ano: tocar nas etiquetas e ver a lista do ano (31/12) */
 const ylHtml=w=>{const WD=['dom','seg','ter','qua','qui','sex','sáb'],items=[];
- if(w==='ev'||w==='fe'){for(let d=new Date(Y,0,1);d.getFullYear()===Y;d=add(d,1)){const k=K(d);if(w==='ev')evs(k).forEach(e=>items.push([d,k,`${e.h?`<em>${e.h}</em> `:''}${esc(e.t)}`,TUR.find(t=>t[0]===e.p)]));else{const f=FER(k);if(f)items.push([d,k,esc(f)])}}
+ if(w==='ev'||w==='fe'){for(let d=new Date(Y,0,1);d.getFullYear()===Y;d=add(d,1)){const k=K(d);if(w==='ev')evc(k).forEach(e=>items.push([d,k,`${e.h?`<em>${e.h}</em> `:''}${esc(e.t)}`,TUR.find(t=>t[0]===e.p)]));else{const f=FER(k);if(f)items.push([d,k,esc(f)])}}
   if(!items.length)return `<p class="empty">${w==='ev'?'Nenhum compromisso anotado em '+Y+' ainda. Anote na página do dia, da semana ou do mês.':'Nenhuma data neste ano.'}</p>`;
   let h='',cm=-1;items.forEach(([d,k,t,tu])=>{if(d.getMonth()!==cm){cm=d.getMonth();h+=`<h3 class="ylm"><a href="#mes-${cm}">${MES[cm]}</a></h3>`}h+=`<a class="yli${k<TK?' past':''}${k===TK?' hoje':''}" href="#dia-${k}"><span class="yld"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></span><span class="ylt">${tu?`<i style="background:${tu[3]}" title="${tu[1]}"></i>`:''}<span>${t}</span></span><span class="ylgo">›</span></a>`});return h}
  [1,2].forEach(sm=>areasL().forEach(([k,l,ic])=>{const o=g(`mt.${sm}.${k}`)||{};for(const i in o){if(!/^\d+$/.test(i))continue;const r=o[i];if(r&&(r.t||'').trim())items.push({sm,k,l,ic,t:r.t.trim(),ok:!!r.k})}}));
@@ -4325,7 +4341,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 window.addEventListener('hashchange',()=>{if(location.hash!=='#ano')window.__yl=''});
 V.ano=()=>{let tot=0;const card=(cls,ic,t,sub,body)=>`<section class="dc rfc ${cls}"><div class="dch"><div><h2><span class="rfi">${ic}</span>${t}</h2>${sub?`<p>${sub}</p>`:''}</div></div>${body}</section>`;const cards=MES.map((nm,m)=>{const f=new Date(Y,m,1),s=monday(f),n=Math.ceil(((f-s)/864e5+new Date(Y,m+1,0).getDate())/7);let c=0;
   let h=['S','T','Q','Q','S','S','D'].map(x=>`<span class="yh">${x}</span>`).join('');
-  for(let w=0;w<n*7;w++){const d=add(s,w),k=K(d);if(d.getMonth()!==m){h+='<span></span>';continue}const ev=evs(k),fe=FER(k);c+=ev.length;
+  for(let w=0;w<n*7;w++){const d=add(s,w),k=K(d);if(d.getMonth()!==m){h+='<span></span>';continue}const ev=evc(k),fe=FER(k);c+=ev.length;
    h+=`<a href="#dia-${k}" class="yd${k===TK?' hoje':''}${fe?' fe':''}" title="${esc(fe)}">${d.getDate()}${ev.length?`<i class="tu-${ev[0].p}"></i>`:''}</a>`}
   tot+=c;return `<section class="dc ym"><div class="ymh"><a href="#mes-${m}">${nm}</a><small>${c?`${c} compromisso${c>1?'s':''}`:''}</small></div><div class="yg">${h}</div></section>`});
  let fer=0,prox=[];for(let d=new Date(Y,0,1);d.getFullYear()===Y;d=add(d,1)){const k=K(d),f=FER(k);if(f){fer++;if(k>=TK&&prox.length<5)prox.push([d,f,k])}}
@@ -6254,7 +6270,7 @@ const wAdd=inp=>{const k=inp.dataset.wadd,raw=inp.value.trim();inp.value='';if(!
  const sel=document.querySelector(`[data-wtu="${k}"]`);let tu=sel?sel.value:'m';
  if(h&&!(sel&&sel.dataset.touched)){const hr=+h.slice(0,2);tu=hr<12?'m':hr<18?'t':'n'}
  const ag=g(`d.${k}.ag.${tu}`)||{};let i=0;while(ag[i]&&((ag[i].t||'').trim()||(ag[i].h||'').trim()))i++;
- sv(`d.${k}.ag.${tu}.${i}`,{h,t});render(true);const n=document.querySelector(`[data-wadd="${k}"]`);if(n)n.focus()};
+ sv(`d.${k}.ag.${tu}.${i}`,{h,t,c:false});render(true);const n=document.querySelector(`[data-wadd="${k}"]`);if(n)n.focus()};
 document.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('[data-wadd]');if(i&&e.key==='Enter'){e.preventDefault();wAdd(i)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-wtu]'))t.dataset.touched=1;else if(t.matches&&t.matches('[data-wadd]'))wAdd(t)});
 /* Início visual */
