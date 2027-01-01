@@ -3401,7 +3401,7 @@ const MINE=k=>{const m=+k.slice(5,7)-1,d=+k.slice(8,10),o=(S.datas||{})[m]||{},r
 const FER=k=>[HOL[k]||COM[k]||'',...MINE(k)].filter(Boolean).join(' · ');
 /* nuvem: preencha para ligar login e sincronização */
 const CLOUD={url:'https://sdorkjzmtleaoeyjirbl.supabase.co',key:'sb_publishable_11tjrYriDeqx-6sPailk9A_QIzCo8bp'};
-const APPV='28/12 · 33';
+const APPV='28/12 · 34';
 /* Atualiza o app sozinho quando há versão nova no site, sem perder o que ainda não foi salvo na conta */
 async function verCheck(){try{if(!CLOUD.url||!navigator.onLine||verCheck.busy)return;verCheck.busy=1;const r=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);if(!m||m[1]===APPV)return;const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;if(dirty){await push();if(dirty)return}const k='pdm_rl_'+m[1];if(+sessionStorage.getItem(k)>2)return;sessionStorage.setItem(k,(+sessionStorage.getItem(k)||0)+1);try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}syncShow('Atualizando o app…',true);location.reload()}catch(e){}finally{verCheck.busy=0}}
 setTimeout(verCheck,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});setInterval(()=>{if(document.hidden)verCheck()},6e5);
@@ -6022,6 +6022,45 @@ document.addEventListener('input',e=>{const el=e.target;if(e.isComposing||!acOk(
  const end=c-1-(tk.length-core.length),st=end-m[1].length;const w=m[1],lw=w.toLowerCase(),r=ACW[lw];if(!r)return;
  const out=w===w.toUpperCase()&&w.length>1?r.toUpperCase():w[0]!==lw[0]?r[0].toUpperCase()+r.slice(1):r;el.setSelectionRange(st,end);
  let ok=false;try{ok=document.execCommand('insertText',false,out)}catch(_){}if(!ok){el.value=v.slice(0,st)+out+v.slice(end);el.dispatchEvent(new Event('input',{bubbles:true}))}el.setSelectionRange(c,c)});
+/* mais palavras comuns, só as que não existem sem acento (1/1/2027) */
+Object.assign(ACW,Object.fromEntries(('parabens:parabéns armazem:armazém refem:refém amem:amém '+
+'mao:mão maos:mãos chao:chão leao:leão sabao:sabão limao:limão melao:melão mamao:mamão macarrao:macarrão algodao:algodão verao:verão botao:botão botoes:botões balao:balão portao:portão caminhao:caminhão colchao:colchão fogao:fogão sertao:sertão orfao:órfão orgao:órgão orgaos:órgãos alemao:alemão japao:Japão '+
+'tao:tão serao:serão terao:terão irao:irão poderao:poderão darao:darão farao:farão '+
+'emocao:emoção paixao:paixão coracao:coração coracoes:corações razao:razão razoes:razões sessao:sessão sessoes:sessões estacao:estação refeicao:refeição refeicoes:refeições cancao:canção bencao:bênção bencaos:bênçãos '+
+'decisoes:decisões opiniao:opinião opinioes:opiniões questao:questão questoes:questões nocao:noção funcao:função funcoes:funções relacoes:relações preocupacao:preocupação preocupacoes:preocupações conclusao:conclusão '+
+'confusao:confusão concentracao:concentração motivacao:motivação respiracao:respiração inscricao:inscrição descricao:descrição direcao:direção protecao:proteção producao:produção promocao:promoção promocoes:promoções '+
+'reducao:redução revisao:revisão solucoes:soluções televisao:televisão atualizacao:atualização avaliacao:avaliação aplicacao:aplicação apresentacao:apresentação comemoracao:comemoração confirmacao:confirmação '+
+'construcao:construção conexao:conexão declaracao:declaração dedicacao:dedicação doacao:doação duracao:duração eleicao:eleição explicacao:explicação formacao:formação imaginacao:imaginação inspiracao:inspiração '+
+'intencao:intenção intencoes:intenções instalacao:instalação natacao:natação negociacao:negociação observacao:observação operacao:operação participacao:participação permissao:permissão pressao:pressão '+
+'prevencao:prevenção previsao:previsão profissao:profissão reacao:reação realizacao:realização recuperacao:recuperação reflexao:reflexão reflexoes:reflexões religiao:religião resolucao:resolução '+
+'satisfacao:satisfação separacao:separação transicao:transição tradicao:tradição transformacao:transformação versao:versão vocacao:vocação tensao:tensão musculacao:musculação gestacao:gestação '+
+'atencao:atenção informacoes:informações situacoes:situações reunioes:reuniões licao:lição oracao:oração '+
+'ve:vê le:lê ca:cá ola:olá pes:pés tras:trás ne:né faceis:fáceis uteis:úteis dificeis:difíceis '+
+'comecar:começar comecei:comecei comecou:começou almocei:almocei almocou:almoçou dancar:dançar dancei:dancei lancar:lançar abracar:abraçar alcancar:alcançar alcancei:alcancei ofereco:ofereço pareco:pareço '+
+'estarao:estarão podera:poderá havera:haverá sabera:saberá vera:verá dira:dirá '+
+'acucar:açúcar pure:purê acai:açaí abobora:abóbora brocolis:brócolis pessego:pêssego oleo:óleo proteina:proteína proteinas:proteínas sanduiche:sanduíche cafes:cafés chas:chás '+
+'escritorio:escritório armario:armário armarios:armários lencol:lençol lencois:lençóis microondas:micro-ondas '+
+'salario:salário cartoes:cartões emprestimo:empréstimo poupanca:poupança negocios:negócios servico:serviço servicos:serviços condominio:condomínio imovel:imóvel imoveis:imóveis veiculo:veículo combustivel:combustível pedagio:pedágio hoteis:hotéis '+
+'aniversarios:aniversários seculo:século decada:década epoca:época periodo:período metodo:método codigo:código titulo:título capitulo:capítulo capitulos:capítulos topico:tópico topicos:tópicos '+
+'basico:básico basica:básica classico:clássico fisico:físico fisica:física quimica:química tecnico:técnico historico:histórico economico:econômico logico:lógico magico:mágico organico:orgânico solido:sólido timido:tímido timida:tímida umido:úmido '+
+'fantastico:fantástico fantastica:fantástica romantico:romântico romantica:romântica tipico:típico pessimo:péssimo pessima:péssima minimo:mínimo maximo:máximo proprio:próprio propria:própria serio:sério seria:séria '+
+'necessaria:necessária necessarios:necessários diaria:diária diarias:diárias comentario:comentário comentarios:comentários dicionario:dicionário relatorio:relatório relatorios:relatórios laboratorio:laboratório obrigatorio:obrigatório '+
+'historias:histórias memoria:memória memorias:memórias vitoria:vitória gloria:glória materia:matéria materias:matérias serie:série series:séries especie:espécie trajetoria:trajetória '+
+'emergencia:emergência urgencia:urgência residencia:residência conferencia:conferência referencia:referência sequencia:sequência tendencia:tendência ciencia:ciência consciencia:consciência experiencias:experiências aparencia:aparência '+
+'independencia:independência violencia:violência ausencia:ausência exigencia:exigência importancia:importância infancia:infância abundancia:abundância ambulancia:ambulância elegancia:elegância tolerancia:tolerância '+
+'diferenca:diferença diferencas:diferenças lembranca:lembrança lembrancas:lembranças esperanca:esperança confianca:confiança seguranca:segurança mudanca:mudança mudancas:mudanças danca:dança balanca:balança cobranca:cobrança heranca:herança presenca:presença doenca:doença doencas:doenças crenca:crença '+
+'praca:praça espaco:espaço pedaco:pedaço braco:braço bracos:braços abraco:abraço abracos:abraços cansaco:cansaço '+
+'possiveis:possíveis incrivel:incrível incriveis:incríveis horrivel:horrível terrivel:terrível disponivel:disponível responsavel:responsável responsaveis:responsáveis saudavel:saudável saudaveis:saudáveis agradavel:agradável confortavel:confortável '+
+'provavel:provável nivel:nível niveis:níveis movel:móvel moveis:móveis automovel:automóvel amavel:amável sensivel:sensível flexivel:flexível visivel:visível acessivel:acessível inutil:inútil agil:ágil fragil:frágil '+
+'papeis:papéis aneis:anéis pasteis:pastéis heroi:herói herois:heróis chapeu:chapéu veu:véu trofeu:troféu ceus:céus '+
+'psicologo:psicólogo psicologa:psicóloga veterinario:veterinário veterinaria:veterinária policia:polícia '+
+'lingua:língua linguas:línguas regua:régua lagrima:lágrima lagrimas:lágrimas arvore:árvore arvores:árvores passaro:pássaro passaros:pássaros oculos:óculos taxi:táxi video:vídeo videos:vídeos audio:áudio audios:áudios '+
+'grafico:gráfico graficos:gráficos usuario:usuário usuarios:usuários midia:mídia midias:mídias eletronico:eletrônico automatico:automático automatica:automática '+
+'matematica:matemática gramatica:gramática vocabulario:vocabulário lapis:lápis album:álbum bonus:bônus virus:vírus acido:ácido acidos:ácidos '+
+'biblia:Bíblia espirito:espírito proposito:propósito propositos:propósitos misericordia:misericórdia graca:graça gracas:graças pascoa:Páscoa '+
+'rapidos:rápidos rapidas:rápidas ultimos:últimos ultimas:últimas unicos:únicos otimos:ótimos sabados:sábados paginas:páginas musicas:músicas familias:famílias maquinas:máquinas lampadas:lâmpadas farmacias:farmácias '+
+'cafezinho:cafezinho').split(/\s+/).filter(Boolean).map(x=>x.split(':')).filter(([a,b])=>a!==b)));
+['vovo','vovos','seria','vera','amem','e','esta','estas','da','das','de','tem','vem','pode','por','pais','mas','nos','pos','la','ai','so','ate','medico','numero','inicio','pratica','publico','duvida','maca','manha','forca','taca','sabia','secretaria','valido','critica','fabrica','negocio','comercio','credito','debito','deposito','distancia','pronuncia','bebe','avo','avos'].forEach(w=>{if(w!=='so'&&w!=='ate'&&w!=='medico'&&w!=='numero')delete ACW[w]});
 /* Desejos da vida (Meu cantinho) */
 const LVCAT=[['viver','✨','Viver'],['viajar','🌍','Conhecer'],['aprender','📚','Aprender'],['aventura','🎈','Aventura'],['familia','🤍','Família e amor'],['fe','🙏','Fé'],['conquista','🏆','Conquistar']];
 const LVSUG=['Ver a aurora boreal','Andar de balão','Aprender a nadar','Ler a Bíblia inteira','Fazer uma viagem só com amigas','Aprender a tocar uma música no piano','Correr uma prova de 5 km','Escrever meu livro','Ver o pôr do sol em Santorini','Fazer um curso de confeitaria','Mergulhar com tartarugas','Plantar uma árvore'];
